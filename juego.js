@@ -1,0 +1,624 @@
+
+/* narrador: usa la voz en español del propio dispositivo */
+let voz=true,cola=[];
+try{voz=localStorage.getItem('puntaceniza.voz')!=='0'}catch(e){}
+const TTS=window.speechSynthesis;
+const vozEs=()=>{const v=TTS.getVoices().filter(x=>/^es([-_]|$)/i.test(x.lang)),score=x=>(/AR|US|419|MX/i.test(x.lang)?2:0)+(/natural|neural|online|google/i.test(x.name)?3:0);return v.sort((a,b)=>score(b)-score(a))[0]};
+function callar(){cola=[];TTS?.cancel()}
+/* lee frase por frase: algunos navegadores cortan los textos largos */
+function decir(textos){if(!TTS)return;TTS.cancel();const v=vozEs();
+ for(const t of [].concat(textos))for(const f of String(t).replace(/[✦♥✺★—«»]/g,' ').split(/(?<=[.!?])\s+/)){if(!f.trim())continue;const u=new SpeechSynthesisUtterance(f.trim());u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=.95;u.pitch=.85;TTS.speak(u)}}
+const limpiar=t=>t.replace(/: [^:]*\[[\d ]+\] (no )?lo logra\./,(m,no)=>no?' no lo logra.':' lo logra.').replace(/^— .* —$/,'').replace(/^PISTA: /,'Nueva pista. ').replace(/^Descubren: ([^.]+)\./,'Entran en: $1.');
+function contar(){const c=cola;cola=[];if(voz&&c.length)decir(c.map(limpiar))}
+function narrador(){voz=!voz;try{localStorage.setItem('puntaceniza.voz',voz?'1':'0')}catch(e){}if(!voz)callar();render();if(voz)decir('Narrador activado.')}
+const oir=i=>decir('Pista. '+G.clues.filter(Boolean)[i]);
+const oirSala=()=>{const r=S().rooms[P().pos];decir(r[0]+'. '+r[1])};
+const oirIntro=()=>decir([S().t+'.',S().intro]);
+const KEY='puntaceniza.v3';
+const IMG={};
+const PJ=[
+{r:'Cartógrafa',hp:6,sa:6,F:2,A:4,T:3,S:3,x:'Suma 1 dado en pruebas de Agudeza.'},
+{r:'Buzo',hp:8,sa:5,F:4,A:2,T:3,S:2,x:'Sus golpes hacen 1 de daño extra.'},
+{r:'Enfermera',hp:6,sa:7,F:2,A:3,T:4,S:2,x:'Puede curar 2 de salud a quien esté con ella.'},
+{r:'Radiotelegrafista',hp:6,sa:6,F:2,A:3,T:3,S:4,x:'Suma 1 dado en pruebas de Sigilo.'}];
+const ATT={F:'Fuerza',A:'Agudeza',T:'Temple',S:'Sigilo'};
+const DIF={f:{n:'Tranquila',max:12},m:{n:'Normal',max:10},d:{n:'Brava',max:8}};
+/* plano fijo: posición en la grilla de 4x4 */
+const POS={S:13,K:12,W:9,B:14,R:10,C:11,D:6,G:7,V:5,M:4,X:1,O:8,E:2,Z:3};
+const DOORS=[['S','K'],['S','W'],['S','B'],['B','R','llave'],['R','C'],['R','D'],['C','G'],['D','V','luz'],['V','M'],['V','X'],['M','O'],['X','E','fin'],['E','Z']];
+const SC={
+faro:{t:'La marea de Punta Ceniza',timer:'Marea',intro:'Invierno de 1953. La hostería del faro dejó de contestar la radio. Ustedes desembarcan de noche y la barca se va.',
+ goal:'encender el final: apagar la lámpara del faro',win:'La luz se apaga. La marea retrocede. Sobrevivieron.',lose:'El agua cubre Punta Ceniza.',finalKey:'la llave del faro',
+ rooms:{S:['Vestíbulo','Abrigos empapados cuelgan de un perchero. Nadie contesta.'],K:['Cocina','La olla sigue tibia en el fogón.'],W:['Taller','Herramientas ordenadas y una silla volcada.'],B:['Biblioteca','Libros de navegación abiertos sobre la mesa. Al fondo, una puerta cerrada con llave.'],R:['Sala de radio','El equipo está mudo: le falta el fusible.'],C:['Capilla','Velas consumidas frente a una virgen de los navegantes.'],D:['Despensa','Barriles, latas y una trampilla negra que baja al sótano.'],G:['Galería','Los ventanales tiemblan con cada ola.'],V:['Sótano','El agua llega a los tobillos.'],M:['Sala de mapas','Cartas náuticas marcadas con círculos sobre el faro.'],X:['Cisterna','El agua tapa algo grabado en el fondo.'],O:['Oficina','El escritorio del farero y un cofre con diales.'],E:['Escalera caracol','Cien escalones de hierro que suben a la lámpara.'],Z:['Lámpara del faro','La lente gira sola. Su luz llama a algo en el mar.']},
+ sym:['⚓','☾','✶','♆','☠'],riddle:['lo que deja quieto a un barco','quien manda sobre las mareas','lo que guiaba a los marinos antes de los faros','el arma de tres puntas del rey del mar','lo único que queda de un ahogado'],
+ lore:['«La marca {n} es {r}», anotó el farero en el margen de una bitácora.','Por los parlantes, una voz cansada repite: «La marca {n}: {r}».','El agua baja y en la piedra se lee: «La marca {n} es {r}».','En el reverso de una estampita: «La marca {n}: {r}».'],
+ mon:{a:'Ahogado',s:'Cría de sal',g:'El Farero',p:'Pregonero'}},
+mina:{t:'El hondo de Cerro Mudo',timer:'Derrumbe',intro:'Otoño de 1961, puna de Jujuy. La mina cerró hace años, pero de noche vuelve a sonar la sirena. La entrada se derrumba detrás de ustedes.',
+ goal:'inundar la veta',win:'El agua inunda la veta. La sirena calla. Sobrevivieron.',lose:'El cerro se cierra sobre ustedes.',finalKey:'la palanca de las válvulas',
+ rooms:{S:['Bocamina','La salida quedó tapada por la roca.'],K:['Comedor','Platos servidos, cubiertos de polvo.'],W:['Fragua','Las brasas todavía brillan.'],B:['Archivo','Planillas de turnos firmadas por muertos. Al fondo, una reja con candado.'],R:['Sala de control','El tablero está muerto: le falta el fusible.'],C:['Capilla','Velas y ofrendas para pedir permiso al cerro.'],D:['Polvorín','Cajones vacíos y un pique negro que baja.'],G:['Galería','Los puntales crujen sobre los rieles.'],V:['Socavón','La oscuridad parece respirar.'],M:['Vestuario','Cascos colgados. Uno todavía se balancea.'],X:['Galería inundada','El agua tapa algo grabado en la pared.'],O:['Oficina del capataz','Un escritorio y un cofre con diales.'],E:['Montacargas','La jaula cuelga sobre el pozo.'],Z:['Pozo maestro','Grandes válvulas sobre la veta que late.']},
+ sym:['⛏','☀','☾','✚','☠'],riddle:['la herramienta que abre la piedra','lo que nunca llega al fondo de la mina','la que sale cuando el sol se va','lo que pide el herido','lo que queda del que no volvió'],
+ lore:['Una planilla dice: «La marca {n} es {r}».','Una grabación salta y repite: «La marca {n}: {r}».','El agua baja y en la pared se lee: «La marca {n} es {r}».','Bajo una ofrenda hay un papel: «La marca {n}: {r}».'],
+ mon:{a:'Capataz hueco',s:'Larva de veta',g:'La Veta Madre',p:'Campanero'}}};
+const MON={a:{hp:3,dmg:2,h:1},s:{hp:2,dmg:1,h:1},g:{hp:7,dmg:3,h:2},p:{hp:2,dmg:0,h:1}};
+const ITEM={llave:'Llave oxidada',farol:'Farol vacío',aceite:'Aceite',fusible:'Fusible',manivela:'Manivela',fierro:'Fierro (+1 daño)',botiquin:'Botiquín',sal:'Saco de sal',final:'Llave final'};
+/* textos propios de cada historia */
+const TXT={
+faro:{sal:'Revisar el perchero',k1:'Abrir la alacena',w1:'Revisar el banco de trabajo',cafe:'Calentar la olla',diario:'Leer la bitácora',radio:'Poner el fusible y encender la radio',vela:'Buscar en el altar',reza:'Encender una vela',despensa:'Forzar el cajón trabado',sacos:'Revisar los sacos',gal:'Descolgar el farol',mirar:'Mirar por los ventanales',sot:'Tantear los estantes',map:'Sacar la manivela sin hacer ruido',agua:'Desagotar con la manivela',esc:'Respirar antes de subir'},
+mina:{sal:'Revisar la vagoneta',k1:'Abrir la alacena',w1:'Revisar el yunque',cafe:'Cebar un mate cocido',diario:'Revisar las planillas',radio:'Poner el fusible y dar corriente',vela:'Buscar entre las ofrendas',reza:'Dejar una ofrenda',despensa:'Forzar el cajón trabado',sacos:'Revisar las bolsas',gal:'Descolgar el farol',mirar:'Escuchar los puntales',sot:'Tantear la pared',map:'Sacar la manivela sin hacer ruido',agua:'Desagotar con la manivela',esc:'Respirar antes de bajar'}};
+
+let G=null,pick=[0,1],dif='m',scn='faro',mute=false;
+const rnd=n=>Math.floor(Math.random()*n);
+const clean=t=>String(t||'').replace(/[<>&"'`]/g,'').trim().slice(0,16);
+let jug=['','','',''];
+try{const x=JSON.parse(localStorage.getItem('puntaceniza.names'));if(Array.isArray(x))jug=x}catch(e){}
+function setName(i,v){jug[i]=v;try{localStorage.setItem('puntaceniza.names',JSON.stringify(jug))}catch(e){}}
+const S=()=>SC[G?G.sc:scn],mn=t=>S().mon[t],rn=k=>S().rooms[k][0];
+const cfg=n=>({code:n>2?4:3,seals:n===3?['C','M']:n>3?['C','M','X']:[],caller:n>1});
+const cfgText=n=>{const c=cfg(n);return `${c.code} pistas y cofre de ${c.code} símbolos${c.caller?' · hay un enemigo que llama a otros':''}${c.seals.length?` · ${c.seals.length} sellos, cada uno con un investigador distinto`:''}`};
+const extra=n=>[6,2,0,0][n-1];
+const nActs=p=>(G.pj.length===1?4:3)-(p.shock?1:0);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+function log(t){cola.push(t);if(G.rep)G.rep.push(t);G.log.unshift(t);G.log.length=Math.min(G.log.length,60)}
+const P=()=>G.pj[G.turn],has=i=>G.inv.includes(i),give=i=>{G.inv.push(i);log('Consiguen: '+ITEM[i]+'.')},drop=i=>{const k=G.inv.indexOf(i);if(k>=0)G.inv.splice(k,1)};
+const light=()=>has('farol')&&has('aceite');
+let foes=(pos=P().pos)=>G.mons.filter(m=>m.pos===pos);
+const sealsOk=()=>cfg(G.pj.length).seals.every(k=>G.seals[k]!==undefined);
+
+/* acciones de cada sala. need = [objeto, texto]; test = atributo */
+function acts(room){const t=TXT[G.sc],n=G.pj.length,c=cfg(n),p=P(),L=[];
+ const A=(id,label,o)=>{if(!G.done[id])L.push({id,label,...o})};
+ const clue=i=>{const s=G.code[i];G.clues[i]=S().lore[i].replace('{n}',i+1).replace('{r}',S().riddle[s]);log('PISTA: '+G.clues[i])};
+ const loot=(where)=>where===G.keyAt?give('llave'):give(where==='K'?'botiquin':'fierro');
+ if(room==='S')A('sal',t.sal,{ok:()=>give('sal')});
+ if(room==='K'){A('k1',t.k1,{test:'A',ok:()=>loot('K')});A('cafe',t.cafe,{hint:'Recuperas 2 de calma',ok:()=>{p.SA=Math.min(p.sa,p.SA+2);log(p.n+' recupera la calma.')}})}
+ if(room==='W')A('w1',t.w1,{test:'A',ok:()=>loot('W')});
+ if(room==='B')A('diario',t.diario,{test:'A',hint:'Pista',ok:()=>clue(0)});
+ if(room==='R')A('radio',t.radio,{need:['fusible','el fusible'],hint:'Pista',ok:()=>{drop('fusible');clue(1)}});
+ if(room==='C'){A('vela',t.vela,{test:'T',ok:()=>{give('aceite');if(c.code>3)clue(3)}});A('reza',t.reza,{hint:'+1 corazonada',ok:()=>{p.hunch++;log(p.n+' junta coraje: +1 corazonada.')}})}
+ if(room==='D'){A('despensa',t.despensa,{test:'F',ok:()=>give('fusible')});A('sacos',t.sacos,{ok:()=>give('sal')})}
+ if(room==='G'){A('gal',t.gal,{ok:()=>give('farol')});A('mirar',t.mirar,{test:'T',hint:'+1 corazonada, o pierdes calma',once:true,ok:()=>{p.hunch++;log(p.n+' aprende a leer las señales: +1 corazonada.')},ko:()=>{log('Algo le devuelve la mirada a '+p.n+'.');hurt(p,0,1)}})}
+ if(room==='V')A('sot',t.sot,{test:'A',ok:()=>give('botiquin')});
+ if(room==='M')A('map',t.map,{test:'S',hint:'Si fallas, algo te escucha',ok:()=>give('manivela'),ko:()=>{spawn('s','M')}});
+ if(room==='X')A('agua',t.agua,{need:['manivela','la manivela'],hint:'Pista',ok:()=>{drop('manivela');clue(2)}});
+ if(room==='E')A('esc',t.esc,{hint:'+1 corazonada',ok:()=>{p.hunch++;log(p.n+' recupera el aliento: +1 corazonada.')}});
+ if(c.seals.includes(room)&&G.seals[room]===undefined){const used=Object.values(G.seals).includes(G.turn);L.push({id:'seal',label:'Activar el sello ✦',hint:'Uno por investigador',block:used?'Ya activaste un sello: le toca a otro':'',ok:()=>{G.seals[room]=G.turn;log(`${p.n} activa un sello.`)}})}
+ return L}
+
+/* dados: éxito con 5 o 6 */
+function roll(n){return Array.from({length:Math.max(1,n)},()=>1+rnd(6))}
+const hits=d=>d.filter(x=>x>4).length;
+let dice=(p,att)=>p[att]+(att==='A'&&p.i===0?1:0)+(att==='S'&&p.i===3?1:0);
+function test(att,then){const p=P(),d=roll(dice(p,att));sfx('dice');
+ if(!hits(d)&&p.hunch>0){G.modal={d,then};return}
+ resolve(d,then)}
+function resolve(d,then){const ok=hits(d)>0;G.modal=null;G.last={d,ok,label:then.label};log(`${P().n}: ${then.label} [${d.join(' ')}] ${ok?'lo logra':'no lo logra'}.`);apply(then,ok,hits(d))}
+function reroll(){const m=G.modal;P().hunch--;resolve(m.d.map(x=>x>4?x:1+rnd(6)),m.then);after()}
+function accept(){const m=G.modal;resolve(m.d,m.then);after()}
+function apply(t,ok,h){const p=P();
+ if(t.k==='act'){const a=acts(p.pos).find(x=>x.id===t.id);if(!a)return;if(ok){G.done[a.id]=1;a.ok()}else{if(a.once)G.done[a.id]=1;a.ko&&a.ko()}}
+ else if(t.k==='hit'){const m=G.mons.find(x=>x.id===t.id);if(!m)return;const d=ok?h+(has('fierro')?1:0)+(p.i===1?1:0):0;m.hp-=d;
+  log(d?`Hace ${d} de daño a ${mn(m.t)}.`:'Falla el golpe.');if(m.hp<=0){G.mons=G.mons.filter(x=>x!==m);log(mn(m.t)+' se deshace.')}}
+ else if(t.k==='flee'){if(ok)walk(t.path);else{log('No logra escapar.');hurt(p,1,0)}}}
+function hurt(p,hp,sa){p.HP-=hp;p.SA-=sa;if(hp||sa)sfx('hurt');
+ if(p.HP<=0&&!p.out){p.out=true;log(`${p.n} cae y queda fuera.`)}
+ if(p.SA<=0&&!p.out){if(p.shock){p.out=true;log(`${p.n} pierde la razón y queda fuera.`)}else{p.shock=true;p.SA=Math.ceil(p.sa/2);log(`${p.n} queda en shock: una acción menos.`)}}}
+function horror(p){foes(p.pos).forEach(m=>{if(p.out||p.seenM.includes(m.id))return;p.seenM.push(m.id);const d=roll(p.T);if(!hits(d)){log(`${p.n} ve a ${mn(m.t)} y pierde ${MON[m.t].h} de calma.`);hurt(p,0,MON[m.t].h)}else log(`${p.n} ve a ${mn(m.t)} y aguanta.`)})}
+function spawn(t,pos){sfx('spawn');G.mons.push({id:G.mid++,t,pos,hp:MON[t].hp+(t==='g'?2*G.pj.length-2:0)});log(`¡Aparece ${mn(t)} en ${rn(pos)}!`)}
+
+/* puertas y recorridos */
+const lockOk=l=>!l||G.open[l]||(l==='llave'&&has('llave'))||(l==='luz'&&light())||(l==='fin'&&has('final')&&sealsOk());
+const lockText=l=>l==='llave'?'la llave oxidada':l==='luz'?(has('farol')?'aceite para el farol':has('aceite')?'un farol':'un farol con aceite'):has('final')?'activar los sellos ✦':S().finalKey;
+const links=k=>DOORS.filter(d=>d[0]===k||d[1]===k).map(d=>({to:d[0]===k?d[1]:d[0],lock:d[2]}));
+/* camino más corto. Solo atraviesa salas ya conocidas */
+function route(from,to,anyLock){const q=[[from,[]]],s=new Set([from]);while(q.length){const [c,path]=q.shift();if(c===to)return path;
+ if(c!==from&&!G.seen[c])continue;for(const l of links(c))if(!s.has(l.to)&&(anyLock||lockOk(l.lock))){s.add(l.to);q.push([l.to,[...path,l.to]])}}return null}
+function walk(path){const p=P();let first=true;
+ for(const k of path){if(!first){if(G.acts<1||p.out||foes().length)break;G.acts--}first=false;
+  const lock=links(p.pos).find(l=>l.to===k).lock;
+  if(lock&&!G.open[lock]){G.open[lock]=1;if(lock==='llave')drop('llave');log(lock==='luz'?'La luz del farol abre paso en la oscuridad.':'Abren la puerta.')}
+  p.pos=k;if(!G.seen[k]){enter(k);break}horror(p)}}
+function enter(k){const p=P();G.seen[k]=1;log(`Descubren: ${rn(k)}. ${S().rooms[k][1]}`);G.news=k;
+ if(k==='V')spawn('a',k);else if(k==='C'&&G.pj.length>1)spawn('p','G');else if(!['E','Z','S'].includes(k)&&rnd(5)===0)spawn('s',k);
+ horror(p)}
+
+function start(){const n=pick.length,sc=scn;
+ G={v:3,flood:{},cine:[],seenCine:{},flags:{},used:{},ev:{},sc,max:DIF[dif].max+extra(n),tide:0,turn:0,acts:n===1?4:3,inv:[],done:{},seen:{S:1},open:{},seals:{},clues:[],keyAt:rnd(2)?'K':'W',
+  code:Array.from({length:cfg(n).code},()=>rnd(5)),guess:Array(cfg(n).code).fill(0),mons:[],mid:1,log:[],help:true,
+  pj:pick.map(i=>({...PJ[i],i,n:clean(jug[i])||PJ[i].r,HP:PJ[i].hp,SA:PJ[i].sa,pos:'S',hunch:2,out:false,shock:false,seenM:[]}))};
+ const w=n>3?4:3,L=Array(w*w).fill(0);if(sc==='faro'){do{for(let i=0;i<3;i++)toggle(L,rnd(w*w))}while(!L.some(x=>x));G.lens=L}
+ else{const k=n>2?4:3,V=Array(k).fill(0);do{V.fill(0);for(let i=0;i<k;i++)for(let t=rnd(3);t;t--){const j=(i+1)%k;V[i]=(V[i]+3)%4;V[j]=(V[j]+3)%4}}while(!V.some(x=>x));G.valves=V}
+ log(SC[sc].intro);ambience();render();contar();window.scrollTo?.(0,0)}
+function toggle(L,i){const w=Math.sqrt(L.length),x=i%w;[i,i-w,i+w,x?i-1:-1,x<w-1?i+1:-1].forEach(j=>{if(j>=0&&j<L.length)L[j]^=1})}
+function turnValve(V,i){V[i]=(V[i]+1)%4;const j=(i+1)%V.length;V[j]=(V[j]+1)%4}
+function win(){G.end='win';log(S().win);sfx('win')}
+
+function act(k,v){
+ if(!G||G.end||G.modal||G.report)return;const p=P();G.msg=null;callar();
+ if(k==='end'){nextTurn();render();return contar()}
+ if(G.acts<1||p.out)return;
+ if(k==='go'){if(v===p.pos)return;const path=route(p.pos,v);
+  if(!path){const any=route(p.pos,v,true);let at=p.pos,lock;for(const r of any||[]){const l=links(at).find(x=>x.to===r).lock;if(!lockOk(l)){lock=l;break}at=r}
+   G.msg=lock?`Camino cerrado. Necesitan ${lockText(lock)}.`:'Todavía no conocen el camino hasta ahí.';render();return voz&&decir(G.msg)}
+  G.last=null;G.news=null;G.acts--;if(foes().length)test('S',{k:'flee',path,label:'Escapar (Sigilo)'});else walk(path)}
+ else if(k==='do'){const a=acts(p.pos).find(x=>x.id===v);if(!a||a.block||(a.need&&!has(a.need[0]))||foes().length)return;G.acts--;G.last=null;
+  if(a.test)test(a.test,{k:'act',id:a.id,label:a.label});else{if(a.id!=='seal')G.done[a.id]=1;a.ok()}}
+ else if(k==='hit'){G.acts--;test('F',{k:'hit',id:v,label:'Atacar (Fuerza)'})}
+ else if(k==='kit'){if(!has('botiquin'))return;G.acts--;drop('botiquin');p.HP=Math.min(p.hp,p.HP+4);log(p.n+' usa el botiquín (+4 salud).')}
+ else if(k==='salt'){const m=foes().find(x=>x.t!=='g');if(!m||!has('sal'))return;G.acts--;drop('sal');G.mons=G.mons.filter(x=>x!==m);log('La sal disuelve a '+mn(m.t)+'.')}
+ else if(k==='heal'){const t=G.pj[v];if(p.i!==2||t.pos!==p.pos||t.HP>=t.hp)return;G.acts--;t.HP=Math.min(t.hp,t.HP+2);log(`${p.n} cura a ${t.n}.`)}
+ else if(k==='chest'){if(p.pos!=='O'||has('final')||foes().length)return;G.acts--;const ex=G.guess.filter((x,i)=>x===G.code[i]).length;
+  if(ex===G.code.length){give('final');log('El cofre se abre: tienen '+S().finalKey+'. ¡Algo despierta!');spawn('g','E')}
+  else{G.msg=`El cofre no cede: ${ex} de ${G.code.length} símbolos en su lugar. Pierdes 1 de calma.`;log(G.msg);hurt(p,0,1)}}
+ else if(k==='lens'){if(p.pos!=='Z'||foes().length)return;G.acts--;sfx('tick');toggle(G.lens,v);if(!G.lens.some(x=>x))win()}
+ else if(k==='valve'){if(p.pos!=='Z'||foes().length)return;G.acts--;sfx('tick');turnValve(G.valves,v);if(!G.valves.some(x=>x))win()}
+ after()}
+function check(){if(!G.end&&G.pj.every(p=>p.out)){G.end='lose';log('No queda nadie en pie.')}}
+function after(){check();if(!G.end&&!G.modal&&P().out)nextTurn();render();contar()}
+function nextTurn(){if(G.end)return;let i=G.turn+1;while(i<G.pj.length&&G.pj[i].out)i++;
+ if(i>=G.pj.length){G.rep=[];house();const r=G.rep;G.rep=null;if(G.end)return;G.report=r;i=G.pj.findIndex(p=>!p.out)}
+ G.turn=i;G.last=null;G.news=null;G.msg=null;G.acts=nActs(G.pj[i])}
+function house(){G.tide++;log(`— ${S().timer} ${G.tide} de ${G.max} —`);
+ if(G.tide>=G.max){G.end='lose';log(S().lose);sfx('spawn');return}
+ const live=()=>G.pj.filter(p=>!p.out);
+ G.mons.forEach(m=>{if(!live().length||m.t==='g'||m.t==='p'||live().some(p=>p.pos===m.pos))return;
+  const paths=live().map(p=>route(m.pos,p.pos,false)).filter(Boolean).sort((a,b)=>a.length-b.length);if(paths.length&&rnd(3)){m.pos=paths[0][0];log(`${mn(m.t)} se arrastra hasta ${G.seen[m.pos]?rn(m.pos):'una sala oscura'}.`)}});
+ G.mons.forEach(m=>{const v=live().filter(p=>p.pos===m.pos);if(!v.length||m.t==='p')return;const p=v[rnd(v.length)];horror(p);if(p.out)return;
+  const d=roll(dice(p,'S')),dmg=Math.max(0,MON[m.t].dmg-hits(d));log(`${mn(m.t)} ataca a ${p.n}: ${dmg?`recibe ${dmg} de daño`:'lo esquiva'}.`);hurt(p,dmg,0)});
+ check();if(G.end)return;
+ const p=live()[rnd(live().length)],e=rnd(6);
+ if(e===0){const d=roll(p.T);log(`Se apaga la luz cerca de ${p.n}.${hits(d)?' Mantiene la calma.':' Pierde 1 de calma.'}`);if(!hits(d))hurt(p,0,1)}
+ else if(e===1){const d=roll(p.F);log(`Cede una viga sobre ${p.n}.${hits(d)?' La sostiene.':' Pierde 1 de salud.'}`);if(!hits(d))hurt(p,1,0)}
+ else if(e===2){p.hunch++;log(`${p.n} recuerda un detalle: +1 corazonada.`)}
+ const every=G.pj.length===1?5:4;
+ if(G.tide%every===0&&G.mons.filter(m=>m.t!=='g'&&m.t!=='p').length<Math.max(1,G.pj.length-1)){const far=Object.keys(G.seen).filter(k=>!live().some(q=>q.pos===k));if(far.length)spawn(rnd(2)?'a':'s',far[rnd(far.length)])}
+ G.mons.filter(m=>m.t==='p').forEach(m=>{if(rnd(4)===0&&G.mons.length<G.pj.length+1){log(mn('p')+' llama en la oscuridad.');spawn('s',m.pos)}});
+ check()}
+/* sonido sintetizado */
+let AC=null,amb=null;
+try{mute=localStorage.getItem(KEY+'.mute')==='1'}catch(e){}
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,d,type='sine',vol=.15,at=0){const a=ac();if(!a||mute)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function sfx(k){if(k==='dice')[0,.05,.11].forEach(t=>tone(300+rnd(500),.04,'square',.06,t));
+ else if(k==='hurt')tone(110,.35,'sawtooth',.18);else if(k==='spawn'){tone(70,.9,'sawtooth',.15);tone(74,.9,'sawtooth',.15)}
+ else if(k==='tick')tone(880,.08,'triangle',.1);else if(k==='win')[392,494,587,784].forEach((f,i)=>tone(f,.5,'triangle',.15,i*.16))}
+function ambience(){stopAmb();const a=ac();if(!a||mute||!G)return;
+ const n=a.sampleRate*4,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=(v+(Math.random()*2-1)*.04)/1.02;d[i]=v*(G.sc==='faro'?1.5+Math.sin(i/n*Math.PI*2):1.6)}
+ const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;src.loop=true;f.type='lowpass';f.frequency.value=G.sc==='faro'?600:160;g.gain.value=.25;src.connect(f).connect(g).connect(a.destination);src.start();amb=src}
+function stopAmb(){try{amb&&amb.stop()}catch(e){}amb=null}
+function sound(){mute=!mute;try{localStorage.setItem(KEY+'.mute',mute?'1':'0')}catch(e){}mute?stopAmb():ambience();render()}
+addEventListener('pointerdown',()=>{if(G&&!amb&&!mute)ambience()});
+
+/* ilustraciones propias */
+const COL=['#e8a33d','#5fb4c9','#d9738a','#8fbf6a'];
+const svg=(c,b,v='0 0 40 40')=>`<svg class="${c}" viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const L=(d,w=2)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ic=(k,c='ico')=>svg(c,L(I[k]));
+const I={
+ pot:'M8 17h24v10a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM5 17h30M15 11q-3-3 0-6M24 11q-3-3 0-6',
+ book:'M20 10q-6-5-14-2v24q8-3 14 2q6-5 14-2V8q-8-3-14 2v24',
+ radio:'M6 16h28v18H6zM10 16l20-10M14 25a4 4 0 1 0 .1 0M25 22h5M25 28h5',
+ bed:'M5 32V10M5 26h30v6M5 19h10v7M15 20h14a6 6 0 0 1 6 6',
+ cross:'M15 6h10v9h9v10h-9v9H15v-9H6V15h9z',
+ wave:'M4 15q6-7 11 0t11 0t10 0M4 26q6-7 11 0t11 0t10 0',
+ gear:'M20 13a7 7 0 1 0 .1 0M20 4v6M20 30v6M4 20h6M30 20h6M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4',
+ lamp:'M15 6h10M20 6v4M12 16l8-6 8 6M13 16h14v14H13zM10 34h20M20 20q-4 5 0 7q4-2 0-7',
+ barrel:'M12 6h16q7 14 0 28H12q-7-14 0-28zM9 14h22M9 26h22',
+ tunnel:'M6 34V20a14 14 0 0 1 28 0v14M14 34V22a6 8 0 0 1 12 0v12',
+ leaf:'M8 32q-2-22 26-24q0 26-22 24M8 34L24 18',
+ map:'M5 9l10-4 10 4 10-4v26l-10 4-10-4-10 4zM15 5v26M25 9v26',
+ coat:'M20 11a3 3 0 1 1 3-3M20 11v4L5 29h30L20 15',
+ scale:'M20 6v28M12 34h16M8 11h24M8 11l-5 12h10zM32 11l-5 12h10z',
+ door:'M9 35V8l18-3v32zM27 8h5v27M22 21h.1',
+ tower:'M15 36l3-22h4l3 22zM16 14h8v-6h-8zM13 8h14M6 7l5 3M34 7l-5 3',
+ valve:'M20 8a12 12 0 1 0 .1 0M20 8v24M8 20h24M20 32v5',
+ search:'M17 6a11 11 0 1 0 .1 0M25 25l10 10',
+ fist:'M8 32l22-22M24 6l10 10M28 4l8 8M6 28l6 6',
+ next:'M8 8l14 12L8 32zM30 8v24',
+ heal:'M20 34S5 25 5 15a8 8 0 0 1 15-4a8 8 0 0 1 15 4c0 10-15 19-15 19zM20 15v10M15 20h10',
+ bag:'M9 14h22l3 21H6zM14 14a6 7 0 0 1 12 0',
+ give:'M6 20h26M23 11l10 9-10 9',
+ seal:'M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z'};
+const ROOMI={Cocina:'pot',Comedor:'pot',Despensa:'barrel','Depósito':'barrel','Polvorín':'barrel','Sótano':'barrel',Biblioteca:'book',Archivo:'book',Oficina:'book','Sala de radio':'radio',Lavadero:'wave',Muelle:'wave',Cisterna:'wave','Sala de bombas':'wave','Dormitorio 3':'bed','Dormitorio 7':'bed',Capilla:'cross','Enfermería':'cross',Invernadero:'leaf','Sala de mapas':'map','Galería':'tunnel','Galería norte':'tunnel','Galería sur':'tunnel',Socavón:'tunnel','Desván':'lamp','Lampistería':'lamp',Taller:'gear',Fragua:'gear',Montacargas:'gear',Chimenea:'tunnel',Rampa:'tunnel',Refugio:'coat',Vestuario:'coat',Balanza:'scale','Vestíbulo':'door',Bocamina:'door',Faro:'tower','Pozo maestro':'valve'};
+
+/* retratos: fondo de color, figura y atributo de cada rol */
+const face=(col,hat,tool)=>svg('face',`<circle cx="32" cy="32" r="31" fill="${col}"/><path d="M10 58c2-18 12-22 22-22s20 4 22 22q-22 12-44 0z" fill="#14232b"/><circle cx="32" cy="25" r="12" fill="#f0d2b4"/>${hat}<circle cx="27.5" cy="26" r="1.6" fill="#14232b"/><circle cx="36.5" cy="26" r="1.6" fill="#14232b"/><path d="M28 31q4 2.5 8 0" stroke="#14232b" stroke-width="1.5" fill="none"/>${tool}`,'0 0 64 64');
+const PIC=[
+ face(COL[0],'<path d="M17 20q15-18 30 0l5 2H12z" fill="#6b4a2b"/>','<path d="M36 43l8-3 8 3 6-2v13l-6 2-8-3-8 3z" fill="#f3ead2" stroke="#6b4a2b" stroke-width="1.5"/><path d="M40 49q4-5 8 0t8-1" stroke="#a5473d" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>'),
+ face(COL[1],'<path d="M19 22a13 13 0 0 1 26 0z" fill="#2d5564"/><path d="M19 22h26" stroke="#9fd6e3" stroke-width="3"/>','<circle cx="47" cy="49" r="9" fill="#c9973f" stroke="#6b4a1d" stroke-width="2"/><circle cx="47" cy="49" r="4" fill="#9fd6e3"/>'),
+ face(COL[2],'<path d="M20 24q-2-14 12-14t12 14l-4-6H24z" fill="#3b241f"/><path d="M23 12h18l-2 7H25z" fill="#fff"/><path d="M32 13v5M29.5 15.5h5" stroke="#c0392b" stroke-width="2"/>','<rect x="39" y="43" width="18" height="14" rx="3" fill="#fff"/><path d="M48 46v8M44 50h8" stroke="#c0392b" stroke-width="3"/>'),
+ face(COL[3],'<path d="M19 21q13-14 26 0l-13-3z" fill="#1f1a17"/><path d="M18 27a14 15 0 0 1 28 0" fill="none" stroke="#2b3a42" stroke-width="3"/><rect x="15" y="23" width="6" height="10" rx="2" fill="#2b3a42"/><rect x="43" y="23" width="6" height="10" rx="2" fill="#2b3a42"/>','<rect x="38" y="44" width="19" height="13" rx="2" fill="#5a3f2a"/><circle cx="44" cy="50" r="3.5" fill="#e3c26b"/><path d="M50 48h4M50 52h4M52 44l6-8" stroke="#e3c26b" stroke-width="1.5"/>')];
+
+const mon=(b)=>b;
+const MPIC={
+ a:'<path d="M9 37c0-9 2-12 3-17C13 9 17 4 20 4s8 5 8 16c1 5 4 8 3 17l-5-4-3 5-3-5-4 5-2-5z" fill="#4f8f8b"/><circle cx="17" cy="15" r="2.3" fill="#eaff9a"/><circle cx="24" cy="15" r="2.3" fill="#eaff9a"/><path d="M16 22q4 5 9 0" stroke="#0c1b1d" stroke-width="2.5" fill="none"/>',
+ s:'<path d="M7 27C7 13 33 13 33 27z" fill="#c8694f"/><path d="M9 27l-5 9M15 28l-2 9M25 28l2 9M31 27l5 9M13 17L8 9M27 17l5-8" stroke="#c8694f" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="2" fill="#fff"/><circle cx="24" cy="22" r="2" fill="#fff"/>',
+ g:'<path d="M20 2l9 10-1 10 10 17H2l10-17-1-10z" fill="#5b3a63"/><circle cx="20" cy="14" r="7" fill="#15101a"/><circle cx="17" cy="13" r="2" fill="#ffcf4d"/><circle cx="23" cy="13" r="2" fill="#ffcf4d"/><path d="M6 36q8-10 14 0q6-10 14 0" stroke="#9c6aa6" stroke-width="2" fill="none"/>',
+ p:'<path d="M9 29q5-5 5-15a6 7 0 0 1 12 0q0 10 5 15z" fill="#b98b34"/><circle cx="20" cy="33" r="4" fill="#e8c56a"/><path d="M5 11q-4 7 0 14M35 11q4 7 0 14" stroke="#e8c56a" stroke-width="2" fill="none"/>'};
+const mico=(t,c='mon')=>svg(c,MPIC[t]);
+
+/* fotos: imágenes incluidas y las que suba cada jugador */
+const FOTO=ART.cover;
+let fotos=['','','',''];
+try{const x=JSON.parse(localStorage.getItem('puntaceniza.fotos'));if(Array.isArray(x))fotos=x.map(v=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'')}catch(e){}
+const pic=i=>{const src=fotos[i];return `<img class="face" src="${src||ART.pj[i]}" alt="">`};
+const scene=k=>`<img class="scene" src="${FOTO[k]}" alt="">`;
+function keep(i,v){fotos[i]=v;try{localStorage.setItem('puntaceniza.fotos',JSON.stringify(fotos))}catch(e){}render()}
+function upload(i,input){const file=input.files&&input.files[0];if(!file)return;
+ const say=t=>{const e=document.getElementById('e'+i);if(e)e.textContent=t};
+ const fail=()=>{input.value='';say('No pude abrir esa imagen. Prueba con una foto JPG o PNG.')};
+ say('Cargando foto…');
+ const rd=new FileReader();rd.onerror=fail;
+ rd.onload=()=>{const img=new Image();img.onerror=fail;
+  img.onload=()=>{try{const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=320;
+   c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);keep(i,c.toDataURL('image/jpeg',.85))}catch(e){fail()}};
+  img.src=rd.result};
+ rd.readAsDataURL(file)}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=n=>svg('die'+(n>4?' ok':''),`<rect x="2" y="2" width="36" height="36" rx="8"/>`+PIPS[n].map(p=>`<circle cx="${10+10*(p%3)}" cy="${10+10*(p/3|0)}" r="3.4"/>`).join(''));
+
+const roomArt=(k,cls)=>{const src=(ART.view[G.sc]||{})[k]||ART.top[G.sc][k];return `<img class="${cls}" src="${src}" alt="">`};
+const monArt=(t,c='mon')=>`<img class="${c}" src="${ART.mon[G.sc][t]}" alt="">`;
+const RI={S:'door',K:'pot',W:'gear',B:'book',R:'radio',C:'cross',D:'barrel',G:'coat',V:'tunnel',M:'map',X:'wave',O:'book',E:'tunnel',Z:'tower'};
+const B=(t,f,o={})=>`<button class="${o.c||''}" ${o.d?'disabled':''} onclick="${f}">${t}</button>`;
+const token=p=>`<i class="tok" style="background:${COL[p.i]}">${p.n.slice(0,2)}</i>`;
+const vozBtn=()=>B(voz?'🗣 Narrador activado':'🤫 Narrador apagado','narrador()',{c:'ghost'});
+const soundBtn=()=>B(mute?'🔇 Sonido apagado':'🔊 Sonido activado','sound()',{c:'ghost'});
+const bar=(v,max,col)=>`<span class="bar"><i style="width:${Math.max(0,100*v/max)}%;background:${col}"></i></span>`;
+
+function goalText(){const p=P(),n=G.code.length,got=G.clues.filter(Boolean).length;
+ if(foes().length)return['¡Hay un enemigo aquí!','Atácalo abajo, o toca otra sala para intentar escapar.'];
+ if(!G.open.llave)return has('llave')?['Abran la puerta cerrada',`Toquen la sala que está detrás de: ${rn('B')}.`]:['Busquen la llave','Exploren las salas contiguas y revisen sus muebles.'];
+ if(!G.open.luz&&!light())return['Consigan luz para bajar',has('farol')?'Tienen el farol. Falta aceite.':has('aceite')?'Tienen aceite. Falta un farol.':'Necesitan un farol y aceite.'];
+ if(!G.open.luz)return['Bajen con el farol',`Desde: ${rn('D')}.`];
+ if(!has('final'))return got<n?[`Reúnan las pistas (${got}/${n})`,'Algunas salas piden un objeto para revelar la suya.']:['Abran el cofre',`En: ${G.seen.O?rn('O'):'alguna sala del fondo'}. Lean las pistas en la libreta.`];
+ if(!sealsOk())return['Activen los sellos ✦',`Faltan: ${cfg(G.pj.length).seals.filter(k=>G.seals[k]===undefined).map(k=>G.seen[k]?rn(k):'una sala sin explorar').join(', ')}.`];
+ return[`Lleguen a: ${rn('Z')}`,p.pos==='Z'?'Resuelvan el mecanismo.':'El camino final ya se puede abrir.']}
+
+function setup(){return `<div class="hero">${scene(scn)}<div class="title"><h1>${S().t}</h1><p>${S().intro}</p></div></div>
+ <h2><b class="step">1</b>Elijan la historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
+ <h2><b class="step">2</b>Elijan su rol</h2><div class="dim">De 1 a 4 jugadores, en este mismo dispositivo.</div>${PJ.map((p,i)=>{const on=pick.includes(i);return `<div class="role ${on?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${p.x}</small></span><em>${on?'✓':'+'}</em>`,`tog(${i})`,{c:'pickrole'})}
+ <div class="stats">${[['Salud',p.hp],['Calma',p.sa],['Fuerza',p.F],['Agudeza',p.A],['Temple',p.T],['Sigilo',p.S]].map(([n,v])=>`<span>${n}<b>${v}</b></span>`).join('')}</div>${on?`<label for="n${i}">Nombre del jugador</label><input id="n${i}" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre" value="${clean(jug[i])}" oninput="setName(${i},this.value)"><div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label>${fotos[i]?B('Quitar foto',`keep(${i},'')`):''}</div><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
+ <h2><b class="step">3</b>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
+ <div class="box"><b>Con ${pick.length} jugador(es)</b><div class="dim">${pick.length?cfgText(pick.length):'Elijan al menos un rol.'}</div></div><p class="row">${soundBtn()}${vozBtn()}${B('▶ Escuchar la historia','oirIntro()',{c:'ghost'})}</p>
+ <div class="dock">${B(pick.length?'Empezar partida ▸':'Elijan un rol para empezar','start()',{c:'go',d:!pick.length})}</div>`}
+
+function mapHtml(){const p=P();
+ const known=k=>G.mapped||G.seen[k]||links(k).some(l=>G.seen[l.to]);
+ const cells=Array.from({length:16},(_,i)=>{const k=Object.keys(POS).find(x=>POS[x]===i);if(!k||!known(k))return '<div class="cell"></div>';
+  const who=G.pj.filter(q=>!q.out&&q.pos===k),m=G.mons.filter(q=>q.pos===k),seen=G.seen[k];
+  const todo=seen&&(acts(k).some(a=>!a.block)||(k==='O'&&!has('final'))||k==='Z');
+  const near=links(p.pos).some(l=>l.to===k),reach=k!==p.pos&&G.acts>0&&route(p.pos,k);
+  const doors=DOORS.filter(d=>d[0]===k||d[1]===k).map(d=>{const other=d[0]===k?d[1]:d[0],o=POS[other]-i;
+   /* cada puerta se dibuja una sola vez: desde la sala izquierda o de arriba */
+   if(o!==1&&o!==4)return'';const open=!d[2]||G.open[d[2]],passed=open&&seen&&G.seen[other];
+   return `<i class="door ${o===1?'r':'b'} ${passed?'pass':open?'shut':lockOk(d[2])?'ready':'locked'}">${open?'':'🔒'}</i>`}).join('');
+  return `<div class="cell">${B(`${seen||G.mapped?`<img class="tile" src="${ART.top[G.sc][k]}" alt="">`:'<b class="q">?</b>'}<span class="toks">${who.map(token).join('')}</span><span class="foes">${m.map(q=>monArt(q.t)).join('')}</span><span class="rn">${seen?rn(k):'Sin explorar'}</span>${todo?'<i class="todo">!</i>':''}`,`act('go','${k}')`,{c:`rm ${seen?'seen':'known'} ${k===p.pos?'here':''} ${reach?(near?'move':'far'):''}`})}${doors}</div>`}).join('');
+ return `<div class="map">${cells}</div><div class="legend dim"><span><i class="todo s">!</i> hay algo por hacer</span><span>🔒 puerta cerrada</span><span>Toca una sala para ir: 1 acción por paso</span></div>`}
+
+function roomHtml(){const p=P(),k=p.pos,f=foes(),can=G.acts>0&&!f.length,list=acts(k);let h='';
+ const card=(label,sub,fn,off,why)=>B(`<span><b>${label}</b><small>${why||sub}</small></span><em>${off?'🔒':'▸'}</em>`,fn,{c:'do '+(off?'off':''),d:off||!can});
+ h+=list.map(a=>{const miss=a.need&&!has(a.need[0]);return card(a.label,[a.test?`Prueba de ${ATT[a.test]}: ${dice(p,a.test)} dados`:'Sin tirada',a.hint].filter(Boolean).join(' · '),`act('do','${a.id}')`,miss||!!a.block,miss?`Necesitas ${a.need[1]}`:a.block)}).join('');
+ if(k==='O'&&!has('final'))h+=`<div class="puz"><h3>Cofre con ${G.code.length} diales</h3><div class="dim">Cada pista describe un símbolo. Toca cada dial hasta formar la clave.</div><div class="dials">${G.guess.map((g,i)=>B(`<small>${i+1}</small>${S().sym[g]}`,`dial(${i})`,{c:'sym'})).join('')}</div>${B('Abrir el cofre · 1 acción',"act('chest')",{c:'go',d:!can})}</div>`;
+ if(k==='Z'){const V=G.sc==='mina';if(V)h+=`<div class="puz"><h3>Válvulas</h3><div class="dim">Dejen todas en 0. Cada giro suma 1 a esa válvula y a la siguiente.</div><div class="dials">${G.valves.map((x,i)=>B(`${ic('valve','ico spin'+x)}<b>${x}</b>`,`act('valve',${i})`,{c:'valve '+(x?'':'on'),d:!can})).join('')}</div></div>`;
+  else{const w=Math.sqrt(G.lens.length);h+=`<div class="puz"><h3>Lentes del faro</h3><div class="dim">Apaguen todas. Cada toque cambia esa lente y sus vecinas.</div><div class="lens" style="grid-template-columns:repeat(${w},1fr);max-width:${w*66}px">${G.lens.map((x,i)=>B('',`act('lens',${i})`,{c:x?'lit':'off',d:!can})).join('')}</div></div>`}}
+ return `<section class="room box">${roomArt(k,'banner')}<h2>${rn(k)} ${B('▶ Oír','oirSala()',{c:'mini'})}</h2><p class="dim">${S().rooms[k][1]}</p>
+ ${G.msg?`<div class="msg">${G.msg}</div>`:''}
+ ${G.last?`<div class="roll"><div class="dice">${G.last.d.map(die).join('')}</div><div><b class="${G.last.ok?'good':'bad'}">${G.last.ok?'¡Lo lograste!':'No salió. Puedes reintentar.'}</b><div class="dim">${G.last.label}</div></div></div>`:''}
+ <div class="news">${G.log[0]}</div>
+ ${f.length?`<div class="enemies">${f.map(m=>B(`${monArt(m.t,'mon big')}<b>${mn(m.t)}</b><span>${m.hp} ♥</span><em>Atacar (${p.F} dados)</em>`,`act('hit',${m.id})`,{c:'foe',d:!G.acts})).join('')}</div><div class="dim">Primero hay que vencer o escapar para revisar la sala.</div>`:''}
+ <h3>Aquí puedes</h3>${h||'<div class="dim">Ya revisaron todo lo que había. Sigan explorando.</div>'}</section>`}
+
+function bagHtml(){const p=P(),f=foes(),ok=G.acts>0;const got=G.clues.filter(Boolean);
+ return `<div class="box"><h3>Mochila del equipo</h3><div class="row">${G.inv.length?G.inv.map(i=>`<span class="chip">${i==='final'?S().finalKey.replace(/^(la|el) /,''):ITEM[i]}</span>`).join(''):'<span class="dim">Vacía</span>'}</div>
+ <div class="row" style="margin-top:8px">${has('botiquin')?B('Usar botiquín (+4 salud)',"act('kit')",{d:!ok||p.HP>=p.hp}):''}${has('sal')&&f.some(m=>m.t!=='g')?B('Arrojar sal',"act('salt')",{d:!ok,c:'hot'}):''}${p.i===2?G.pj.map((q,j)=>!q.out&&q.pos===p.pos&&q.HP<q.hp?B('Curar a '+q.n,`act('heal',${j})`,{d:!ok}):'').join(''):''}</div></div>
+ <div class="box"><h3>Libreta de pistas</h3>${got.length?got.map((t,i)=>`<p class="clue">${t} ${B('▶ Oír',`oir(${i})`,{c:'mini'})}</p>`).join(''):'<span class="dim">Todavía no hay pistas.</span>'}</div>`}
+
+function overlay(){
+ if(G.modal){const m=G.modal;return `<div class="veil"><div class="sheet"><h2>${m.then.label}</h2><div class="dice">${m.d.map(die).join('')}</div><p>No alcanza: hace falta un 5 o un 6.</p>${B(`Usar corazonada (quedan ${P().hunch}) y repetir`,'reroll()',{c:'go'})}${B('Aceptar el resultado','accept()',{c:'ghost'})}</div></div>`}
+ if(G.end){const w=G.end==='win';return `<div class="veil"><div class="sheet">${scene(G.sc)}<h2 class="${w?'good':'bad'}">${w?'¡Victoria!':'Derrota'}</h2><p>${w?S().win:G.log[0]}</p>${B('Jugar otra vez','reset()',{c:'go'})}</div></div>`}
+ if(G.report){const p=P();return `<div class="veil"><div class="sheet"><h2>Turno del horror</h2><div class="rep">${G.report.filter(t=>!t.startsWith('—')).map(t=>`<p>${t}</p>`).join('')||'<p>Silencio. Demasiado silencio.</p>'}</div><div class="next">${pic(p.i)}<div>Le toca a<b>${p.n}</b></div></div>${B('Continuar','closeReport()',{c:'go'})}</div></div>`}
+ if(G.help)return `<div class="veil"><div class="sheet"><h2>${S().t}</h2><p>${S().intro}</p><div class="how">${ic('map')}<p><b>Toca una sala</b> del mapa para ir. Las puertas con candado piden un objeto.</p>${ic('search')}<p>En <b>«Aquí puedes»</b> está lo que hace cada sala.</p>${ic('book')}<p>Las <b>pistas</b> son acertijos que abren el cofre.</p>${ic('next')}<p>Sin acciones, <b>termina el turno</b>.</p></div>${B('Entrar','closeHelp()',{c:'go'})}</div></div>`;
+ return ''}
+
+function render(){save();const el=document.getElementById('app');
+ if(!G){el.className='';el.innerHTML=setup();return}
+ el.className='play';const p=P(),[g1,g2]=goalText(),left=G.max-G.tide;
+ el.innerHTML=`<header><div class="clock"><b>${S().timer}</b>${bar(G.tide,G.max,'#e8655a')}<span class="${left<4?'bad':''}">quedan ${left}</span></div>${B(voz?'🗣':'🤫','narrador()',{c:'round'})}${B('?','G.help=true;render()',{c:'round'})}</header>
+ <div class="goalbox"><small>Qué hacer ahora</small><b>${g1}</b><span>${g2}</span></div>
+ <div class="team">${G.pj.map((q,j)=>`<div class="mate ${j===G.turn?'on':''} ${q.out?'out':''}" style="--c:${COL[q.i]}">${pic(q.i)}<div><b>${q.n}</b><span>♥ ${Math.max(0,q.HP)} · ✺ ${Math.max(0,q.SA)}${q.shock?' · shock':''}</span></div></div>`).join('')}</div>
+ <div class="cols"><div class="gm">${mapHtml()}</div><div class="gr">${roomHtml()}</div><div class="gb">${bagHtml()}</div><div class="gl">
+ <details class="box"><summary><b>Diario completo</b></summary><div id="log">${G.log.map(t=>`<p>${t}</p>`).join('')}</div></details>
+ <p class="row">${soundBtn()}${vozBtn()}${B(G.quit?'Confirmar: borrar partida':'Abandonar partida',G.quit?'reset()':'G.quit=true;render()',{c:'ghost'})}</p></div></div>
+ <div class="dock"><div class="turn"><div style="--c:${COL[p.i]}" class="who">${pic(p.i)}<div><b>${p.n}</b><div class="pips">${Array.from({length:nActs(p)},(_,i)=>`<i class="${i<G.acts?'on':''}"></i>`).join('')}<span>★ ${p.hunch}</span></div></div></div>${B('Terminar turno ▸',"act('end')",{c:G.acts<1?'go':'',d:!!G.end})}</div></div>${overlay()}`}
+function tog(i){pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];render()}
+function reset(){callar();stopAmb();G=null;try{localStorage.removeItem(KEY)}catch(e){}render()}
+function boot(d){setTimeout(netBoot,0);G=d&&d.G||null;if(!G)try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(G&&G.v!==3)G=null;render()}
+/* ===== paquete épico: cazador, marea, decisiones, poderes, secretos, acertijos, escenas ===== */
+const EP={
+faro:{hunter:'El Farero',flood:'La marea sube',room:'quedó bajo el agua',hit:'El Farero se tambalea en la oscuridad.',
+ cine:{intro:['La marea de Punta Ceniza','Invierno de 1953. La hostería del faro lleva tres noches sin contestar la radio. Ustedes desembarcan bajo la tormenta, y la barca se va sin esperarlos. Arriba, la lámpara gira sola. Nadie la encendió.'],
+  hunter:['El Farero despierta','Pasos de botas mojadas. Un farol se balancea al fondo del pasillo. No se puede matar lo que ya se ahogó. Escóndanse, atúrdanlo, o corran.'],
+  flood:['La marea sube','El mar entra por las rendijas. Las salas inundadas cuestan más de cruzar y de revisar. Cada ronda tienen menos casa.'],
+  good:['Amanecer en Punta Ceniza','La lámpara se apaga y el mar se aquieta. En la barca vuelven ustedes, y Nélida, la hija del farero. Ella mira el faro y por primera vez no llora. Lo lograron todos juntos.'],
+  dark:['El nuevo farero','La marea retrocede. Pero en el fondo de la mochila, el ídolo sigue tibio. Esa noche, en tierra firme, alguien enciende una lámpara que nadie pidió. El mar aprendió un camino nuevo.'],
+  lose:['La marea se cierra','El agua sube por la escalera, escalón por escalón. La última luz que ven no es de un bote. Punta Ceniza tiene nuevos huéspedes.']},
+ ev:{survivor:['Alguien detrás del altar','Un sollozo detrás del altar. Es una muchacha envuelta en una manta: Nélida, la hija del farero. «No me dejen acá», susurra. «Él me está buscando».',['Protegerla y llevarla (cuesta el botiquín o 2 de salud)','Dejarla escondida y seguir']],
+  voice:['La voz sobre las olas','La ventana se abre sola. Sobre el mar, una figura pálida dice tu nombre con la voz de alguien que perdiste.',['Responderle','Taparse los oídos']],
+  diary:['El diario del farero','Sobre la mesa, junto a la estufa, está el diario del farero. Las últimas páginas fueron escritas con mano temblorosa.',['Leerlo hasta el final','Quemarlo en la estufa']],
+  idol:['El ídolo verde','Bajo el agua brilla un pequeño ídolo de piedra. Al mirarlo sienten que la suerte está de su lado. Demasiado de su lado.',['Llevárselo','Dejarlo en el agua']]},saved:'Nélida'},
+mina:{hunter:'La Veta Madre',flood:'El cerro cede',room:'quedó bajo los escombros',hit:'El coloso se detiene, agrietado.',
+ cine:{intro:['El hondo de Cerro Mudo','Otoño de 1961, puna de Jujuy. La mina cerró hace once años, pero anoche volvió a sonar la sirena. Entran a buscar respuestas, y detrás de ustedes el cerro cierra la boca.'],
+  hunter:['La Veta Madre despierta','La roca se mueve. Vetas de luz recorren un cuerpo tan alto como la galería. No hay pico que alcance. Escóndanse, atúrdanlo, o corran.'],
+  flood:['El cerro cede','Crujen los puntales. Las salas derrumbadas cuestan más de cruzar y de revisar. Cada ronda tienen menos mina.'],
+  good:['Sale el sol en la puna','El agua apaga la veta y la sirena calla para siempre. Salen con las manos lastimadas, y con ustedes don Ramón, el sereno, que hace once años que no veía amanecer.'],
+  dark:['La veta viaja','Salen al sol. Pero el mineral del altar late dentro de la mochila, al compás de una sirena que solo ustedes escuchan. El cerro no se quedó abajo.'],
+  lose:['El cerro se cierra','El polvo apaga la última lámpara. Mañana, a la hora del turno, sonará la sirena. Y serán ustedes quienes contesten.']},
+ ev:{survivor:['Alguien entre los cajones','Una tos detrás de los cajones. Es un anciano de poncho cubierto de polvo: don Ramón, el sereno. «Llevo tanto acá», dice. «No me dejen otra vez».',['Ayudarlo y llevarlo (cuesta el botiquín o 2 de salud)','Dejarlo escondido y seguir']],
+  voice:['La voz del socavón','Desde lo hondo sube una figura pálida y dice tu nombre con la voz de alguien que perdiste.',['Responderle','Taparse los oídos']],
+  diary:['El libro de turnos','Junto a las brasas está el libro de turnos. Las últimas firmas son de hombres que ya habían muerto.',['Leerlo hasta el final','Echarlo a las brasas']],
+  idol:['La piedra que late','En el altar de ofrendas late un ídolo de mineral. Al mirarlo sienten que la suerte está de su lado. Demasiado de su lado.',['Llevárselo','Dejarlo en el altar']]},saved:'don Ramón'}};
+const SECRETS={idol:['La codicia','Debes salir con el ídolo. Que no sospechen por qué.',p=>G.flags.idol],
+ save:['La promesa','Alguien está atrapado aquí. Debe salir con ustedes.',p=>G.flags.saved],
+ read:['El archivista','Lo escrito no se quema: que alguien lea el diario hasta el final.',p=>G.flags.read],
+ kit:['El orgulloso','No uses ningún botiquín en toda la partida.',p=>!p.usedKit],
+ stun:['El cazador','Aturde tú al menos una vez a la criatura que no muere.',p=>p.stunner],
+ calm:['La cabeza fría','Termina la partida en pie y con 3 de calma o más.',p=>!p.out&&p.SA>=3]};
+const POW=[['Atajo','Revela el plano completo.'],['Aguantar','No recibes daño hasta tu próximo turno.'],['Aliento','Todos en tu sala recuperan 3 de calma y salen del shock.'],['Señal','Aturde a la criatura desde cualquier sala por 3 rondas.']];
+const MORSE={A:'.-',C:'-.-.',E:'.',L:'.-..',M:'--',O:'---',R:'.-.',S:'...',U:'..-',Z:'--..'};
+const WORDS=['SOL','MAR','SAL','LUZ','ECO','SOS','ROCA','CAL'];
+let secretsOn=true;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const E_=()=>EP[G.sc];
+const cineAdd=k=>{if(G.seenCine[k])return;G.seenCine[k]=1;G.cine.push(k)};
+const hunter=()=>G.mons.find(m=>m.t==='g');
+const near=(a,b)=>a===b||links(a).some(l=>l.to===b&&lockOk(l.lock));
+const danger=()=>{const h=G&&hunter();if(!G||G.end)return 0;const p=P();return (h&&!(h.stun>0)&&near(p.pos,h.pos))?2:(p.SA<=2||p.HP<=2||G.max-G.tide<4)?1:0};
+function wake(rage){let h=hunter();if(rage)G.rage=true;if(h){h.stun=0;return}
+ const busy=G.pj.filter(p=>!p.out).map(p=>p.pos),far=Object.keys(G.seen).filter(k=>!busy.some(b=>near(b,k)));
+ G.mons.push({id:G.mid++,t:'g',pos:far.length?far[rnd(far.length)]:'E',hp:99,stun:0});sfx('spawn');log(`${E_().hunter} despierta.`);cineAdd('hunter')}
+
+/* envoltorios sobre las reglas base */
+const _spawn=spawn;spawn=(t,pos)=>t==='g'?wake(true):_spawn(t,pos);
+const _foes=foes;foes=(pos=P().pos)=>_foes(pos).filter(m=>!(m.stun>0));
+const _dice=dice;dice=(p,att)=>Math.max(1,_dice(p,att)-(G.flood[p.pos]?1:0));
+const _hurt=hurt;hurt=(p,hp,sa)=>{if(p.shield&&G.tide<=p.shield&&hp){log(`${p.n} aguanta el golpe.`);hp=0}_hurt(p,hp,sa)};
+const _enter=enter;enter=k=>{_enter(k);const ev=G.ev[k];if(ev&&!G.flags['ev_'+ev]){G.flags['ev_'+ev]=1;G.choice=ev;log(E_().ev[ev][0]+'.')}};
+const _walk=walk;walk=path=>{const p=P();p.hidden=0;_walk(path);if(G.flood[p.pos]&&G.acts>0){G.acts--;log(`Avanzar por ${rn(p.pos)} cuesta una acción más.`)}};
+const _apply=apply;apply=(t,ok,h)=>{const p=P();
+ if(t.k==='hide'){if(ok){p.hidden=G.tide+1;log(`${p.n} contiene la respiración en la sombra.`)}else log(`${p.n} no encuentra dónde esconderse.`);return}
+ if(t.k==='voice'){if(ok){p.hunch++;giveClue(G.code.findIndex((s,i)=>!G.clues[i]));log('La voz era un recuerdo bueno. Les deja una ayuda.')}else{log('La voz no era quien decía.');hurt(p,0,2)}return}
+ if(t.k==='hit'){const m=G.mons.find(x=>x.id===t.id);if(m&&m.t==='g'){if(ok){m.stun=2;p.stunner=true;log(E_().hit)}else log('El golpe no le hace nada.');return}}
+ _apply(t,ok,h)};
+function giveClue(i){if(i<0||G.clues[i])return;G.clues[i]=S().lore[i%4].replace('{n}',i+1).replace('{r}',S().riddle[G.code[i]]);log('PISTA: '+G.clues[i])}
+const _acts=acts;acts=room=>_acts(room).map(a=>{
+ if(a.id==='radio')return{...a,hint:'Mensaje en morse',ok:()=>{drop('fusible');const w=WORDS[rnd(WORDS.length)];G.morse={w,opts:shuffle([w,...shuffle(WORDS.filter(x=>x!==w&&x.length===w.length||x!==w)).slice(0,2)])};log('El equipo de radio empieza a transmitir en morse.')}};
+ if(a.id==='agua')return{...a,hint:'Foto rota',ok:()=>{drop('manivela');G.photo=shuffle([0,1,2,3,4,5,6,7,8]);if(G.photo.every((v,i)=>v===i))G.photo.reverse();G.sel=null;log('El agua baja. En el fondo quedan los pedazos de una fotografía.')}};
+ return a});
+
+const _house=house;house=()=>{
+ const live=G.pj.filter(p=>!p.out),hid=p=>p.hidden&&p.hidden>G.tide;
+ /* el cazador no ataca si está aturdido o si nadie visible está con él */
+ const out=G.mons.filter(m=>m.stun>0||(live.some(p=>p.pos===m.pos)&&live.filter(p=>p.pos===m.pos).every(hid)));
+ G.mons=G.mons.filter(m=>!out.includes(m));_house();G.mons.push(...out);
+ if(G.end)return;
+ const h=hunter();
+ if(!h&&G.tide>=Math.ceil(G.max*.3))wake();
+ else if(h){if(h.stun>0)h.stun--;
+  else{const prey=G.pj.filter(p=>!p.out&&!hid(p));if(prey.length&&!prey.some(p=>p.pos===h.pos)&&(G.rage||rnd(3))){
+   const path=prey.map(p=>route(h.pos,p.pos)).filter(Boolean).sort((a,b)=>a.length-b.length)[0];
+   if(path){h.pos=path[0];const n=G.pj.find(p=>!p.out&&near(p.pos,h.pos));if(n)log(`Se oyen pasos cerca de ${n.n}. ${E_().hunter} está al acecho.`)}}}}
+ G.pj.forEach(p=>p.hidden=0);
+ const step=Math.max(2,Math.round(G.max/6));
+ if(G.tide%step===0){const k=G.order.find(k=>!G.flood[k]);if(k){G.flood[k]=1;sfx('spawn');log(`${E_().flood}: ${G.seen[k]?rn(k):'una sala sin explorar'} ${E_().room}.`);cineAdd('flood')}}
+ G.pj.filter(p=>!p.out&&G.flood[p.pos]).forEach(p=>{if(!hits(roll(p.F))){log(`${p.n} lucha contra ${G.sc==='faro'?'el agua':'los escombros'} y pierde 1 de salud.`);hurt(p,1,0)}});
+ check()};
+
+const _start=start;start=()=>{_start();
+ const n=G.pj.length;
+ Object.assign(G,{flood:{},cine:[],seenCine:{},flags:{},choice:null,morse:null,photo:null,rage:false,used:{},
+  order:['S',...shuffle(['K','W','B']),...shuffle(['D','G','C','R']),'V'],
+  ev:{[rnd(2)?'C':'G']:'survivor',R:'voice',M:'diary',[rnd(2)?'V':'X']:'idol'},pass:null});
+ if(secretsOn&&n>1){const pool=shuffle(Object.keys(SECRETS));G.pj.forEach((p,i)=>p.sec=pool[i]);G.pass={i:0,show:false}}
+ G.help=false;cineAdd('intro');render()};
+
+function choose(o){const ev=G.choice,p=P();G.choice=null;const all=G.pj.filter(q=>!q.out);
+ if(ev==='survivor'){if(o===0){G.flags.saved=1;if(has('botiquin'))drop('botiquin');else hurt(p,2,0);all.forEach(q=>q.hunch++);log(`${E_().saved} se une al grupo. Todos ganan 1 corazonada.`)}else{G.flags.left=1;log('La dejan atrás. Nadie dice nada durante un rato.');all.forEach(q=>hurt(q,0,q.SA>1?1:0))}}
+ else if(ev==='voice'){if(o===0){test('T',{k:'voice',label:'Responder a la voz (Temple)'})}else log('Se tapan los oídos hasta que la voz se cansa.')}
+ else if(ev==='diary'){if(o===0){G.flags.read=1;hurt(p,0,p.SA>2?2:1);giveClue(G.code.findIndex((s,i)=>!G.clues[i]));log(`${p.n} lee hasta la última página. Ahora sabe demasiado.`)}else{G.flags.burnt=1;all.forEach(q=>q.SA=Math.min(q.sa,q.SA+2));log('Las páginas arden y el aire se vuelve liviano.')}}
+ else{if(o===0){G.flags.idol=1;all.forEach(q=>q.hunch+=2);log('Se llevan el ídolo. Todos ganan 2 corazonadas. Algo lo nota.');wake(true)}else{p.SA=Math.min(p.sa,p.SA+1);log('El ídolo se queda donde estaba.')}}
+ after()}
+function power(){const p=P(),i=p.i;if(G.used[i])return;
+ if(i===0){G.mapped=true;log(`${p.n} dibuja de memoria el plano completo.`)}
+ else if(i===1){p.shield=G.tide+1;log(`${p.n} planta los pies: nada lo mueve esta ronda.`)}
+ else if(i===2){G.pj.filter(q=>!q.out&&q.pos===p.pos).forEach(q=>{q.SA=Math.min(q.sa,q.SA+3);q.shock=false});log(`${p.n} devuelve el aliento al grupo.`)}
+ else{const h=hunter();if(!h)return;h.stun=3;p.stunner=true;log('Una señal de radio chilla en la oscuridad. '+E_().hit)}
+ G.used[i]=1;sfx('win');after()}
+function hide(){if(G.acts<1||G.cine.length||G.choice)return;G.acts--;test('S',{k:'hide',label:'Esconderse (Sigilo)'});after()}
+function beep(){const u=.11;let t=0;for(const c of G.morse.w){for(const s of MORSE[c]){const d=s==='.'?u:u*3;tone(620,d,'sine',.25,t);t+=d+u}t+=u*3}}
+function morse(w){if(G.acts<1)return;G.acts--;if(w===G.morse.w){G.morse=null;sfx('win');giveClue(1)}else{log('Ese no era el mensaje.');hurt(P(),0,1)}after()}
+function piece(i){if(!G.photo)return;if(G.sel===null){G.sel=i}else{[G.photo[G.sel],G.photo[i]]=[G.photo[i],G.photo[G.sel]];G.sel=null;sfx('tick');if(G.photo.every((v,k)=>v===k)){G.photo=null;sfx('win');log('La fotografía vuelve a ser una. En el reverso hay algo escrito.');giveClue(2);contar()}}render()}
+
+const _act=act;act=(k,v)=>{if(!G||G.cine.length||G.choice||G.pass)return;
+ if(k==='kit'&&has('botiquin'))P().usedKit=true;
+ if(k==='salt'&&has('sal')&&foes().some(m=>m.t==='g')){const m=hunter();G.acts--;drop('sal');m.stun=3;P().stunner=true;log('La sal lo detiene. '+E_().hit);return after()}
+ _act(k,v)};
+
+const ending=()=>G.end==='lose'?'lose':G.flags.idol?'dark':G.flags.saved?'good':'win';
+const cineData=k=>k==='win'?[S().t,S().win+' Pero alguien quedó atrás, y esa parte de la historia no los va a dejar dormir.']:E_().cine[k];
+const cineImg=k=>(ART.cine&&ART.cine[G.sc][k==='win'?'good':k])||ART.cover[G.sc];
+
+/* extras de la sala */
+const _roomHtml=roomHtml;roomHtml=()=>{const p=P(),h=hunter();let x='';
+ if(h&&near(p.pos,h.pos))x+=h.stun>0?`<div class="alert ok">${E_().hunter} está aturdido: ${h.stun} ronda(s).</div>`:`<div class="alert">${p.pos===h.pos?`${E_().hunter} está aquí.`:`${E_().hunter} está en la sala de al lado.`}${p.hidden>G.tide?' Estás escondido.':B('Esconderse · 1 acción','hide()',{c:'mini',d:G.acts<1})}</div>`;
+ if(G.flood[p.pos])x+=`<div class="alert water">Sala ${G.sc==='faro'?'inundada':'derrumbada'}: -1 dado y peligro al terminar la ronda.</div>`;
+ if(p.pos==='R'&&G.morse)x+=`<div class="puz"><h3>Mensaje en morse</h3><p class="dim">Escuchen y elijan la palabra.</p>${B('▶ Escuchar señal','beep()')}<p class="morse">${[...G.morse.w].map(c=>MORSE[c].replace(/\./g,'•').replace(/-/g,'▬')).join(' &nbsp; ')}</p><p class="dim small">${Object.entries(MORSE).map(([c,m])=>`${c} ${m.replace(/\./g,'•').replace(/-/g,'▬')}`).join(' · ')}</p><div class="three">${G.morse.opts.map(w=>B(w,`morse('${w}')`,{c:'go',d:G.acts<1})).join('')}</div></div>`;
+ if(p.pos==='X'&&G.photo)x+=`<div class="puz"><h3>La foto rota</h3><p class="dim">Toquen dos pedazos para cambiarlos de lugar.</p><div class="photo9">${G.photo.map((v,i)=>`<button class="${G.sel===i?'sel':''}" onclick="piece(${i})" style="background-image:url(${ART.cover[G.sc]});background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"></button>`).join('')}</div></div>`;
+ const pw=POW[p.i],off=!!G.used[p.i]||(p.i===3&&!h);
+ x+=`<div class="power">${B(`<b>★ ${pw[0]}</b><small>${G.used[p.i]?'Ya usado':pw[1]}</small>`,'power()',{c:'do',d:off})}</div>`;
+ return _roomHtml().replace('<h3>Aquí puedes</h3>',x+'<h3>Aquí puedes</h3>')};
+
+const _overlay=overlay;overlay=()=>{
+ if(G.pass){const p=G.pj[G.pass.i];return `<div class="veil solid"><div class="sheet">${pic(p.i)}<h2>Pásenle el dispositivo a ${p.n}</h2>${G.pass.show?`<p class="dim">Tu objetivo secreto</p><h3>${SECRETS[p.sec][0]}</h3><p>${SECRETS[p.sec][1]}</p>${B('Ocultar y pasar','nextPass()',{c:'go'})}`:`<p class="dim">Que nadie más mire.</p>${B('Ver mi secreto','showSecret()',{c:'go'})}`}</div></div>`}
+ if(G.cine.length){const k=G.cine[0],d=cineData(k);return `<div class="cine"><img src="${cineImg(k)}" alt=""><div class="cine-t"><h2>${d[0]}</h2><p>${d[1]}</p>${B('Continuar ▸','nextCine()',{c:'go'})}</div></div>`}
+ if(G.modal)return _overlay();
+ if(G.choice){const c=E_().ev[G.choice];return `<div class="cine"><img src="${cineImg(G.choice)}" alt=""><div class="cine-t"><h2>${c[0]}</h2><p>${c[1]}</p>${c[2].map((o,i)=>B(o,`choose(${i})`,{c:i?'ghost':'go'})).join('')}</div></div>`}
+ if(G.end){const k=ending(),d=cineData(k);return `<div class="cine"><img src="${cineImg(k)}" alt=""><div class="cine-t"><h2 class="${G.end==='win'?'good':'bad'}">${d[0]}</h2><p>${d[1]}</p>${G.pj.some(p=>p.sec)?`<div class="box">${G.pj.map(p=>`<p>${SECRETS[p.sec][2](p)?'✅':'❌'} <b>${p.n}</b>: ${SECRETS[p.sec][0]}. ${SECRETS[p.sec][1]}</p>`).join('')}</div>`:''}<p class="dim">Rondas jugadas: ${G.tide}. ${G.flags.saved?'Rescataron a '+E_().saved+'.':'Nadie más salió.'}</p>${B('Jugar otra vez','reset()',{c:'go'})}</div></div>`}
+ return _overlay()};
+function nextPass(){G.pass.i++;G.pass.show=false;if(G.pass.i>=G.pj.length)G.pass=null;render()}
+function nextCine(){G.cine.shift();callar();render()}
+
+const _mapHtml=mapHtml;mapHtml=()=>{let h=_mapHtml();
+ for(const k in G.flood)h=h.replace(new RegExp(`(<button class="rm [^"]*)(" [^>]*onclick="act\\('go','${k}'\\)")`),'$1 flooded$2');
+ return h};
+const _setup=setup;setup=()=>_setup().replace('<h2><b class="step">3</b>Dificultad</h2>',`<div class="box">${B(secretsOn?'🤫 Objetivos secretos: sí':'Objetivos secretos: no','secretsOn=!secretsOn;render()',{c:'ghost'})}<div class="dim">Con 2 o más jugadores, cada uno recibe una misión oculta.</div></div><h2><b class="step">3</b>Dificultad</h2>`);
+const _goal=goalText;goalText=()=>{if(G.morse)return['Descifren el mensaje',`En: ${rn('R')}.`];if(G.photo)return['Reconstruyan la foto',`En: ${rn('X')}.`];return _goal()};
+
+/* la voz narra cada escena una vez; luces y latidos según el peligro */
+let dicho='';
+const _render=render;render=()=>{_render();document.body.dataset.d=G?danger():0;if(!G)return;
+ const id=G.pass?'':G.cine.length?'c'+G.cine[0]:G.choice?'e'+G.choice:G.end?'f'+ending():'';
+ if(id&&id!==dicho){const d=id[0]==='e'?E_().ev[G.choice]:cineData(id.slice(1));setTimeout(()=>{if(voz)decir([d[0]+'.',d[1]])},60)}dicho=id};
+let beat=0;
+setInterval(()=>{if(!G||mute||G.end)return;const d=danger();beat++;
+ if(d&&(d===2||beat%2)){tone(58,.18,'sine',.5);tone(50,.22,'sine',.4,.22)}
+ if(beat%3===0){const notes=d===2?[110,116.5,164.8]:d?[110,130.8,164.8]:[110,164.8,220];notes.forEach((f,i)=>tone(f,3.2,'sine',.025+d*.01,i*.12))}},1100);
+
+/* ===== varios dispositivos: el anfitrión lleva la partida, los demás envían sus jugadas ===== */
+let NET=null; /* {role:'host'|'guest', code, peer, conns, seats, me, netId, seen, ready} */
+const PREFIX='puntaceniza-v1-';
+let dial=i=>{G.guess[i]=(G.guess[i]+1)%5;render()};
+const closeHelp=()=>{G.help=false;render()};
+const showSecret=()=>{G.pass.show=true;render()};
+let closeReport=()=>{G.report=null;render()};
+const peerOpts=()=>window.PEER_OPTS||{};
+let netId='';try{netId=localStorage.getItem('puntaceniza.token')||''}catch(e){}
+if(!netId){netId=Math.random().toString(36).slice(2,10);try{localStorage.setItem('puntaceniza.token',netId)}catch(e){}}
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(23)]).join('');
+const saveNet=()=>{try{NET?localStorage.setItem('puntaceniza.net',JSON.stringify({role:NET.role,code:NET.code,seats:NET.seats,name:NET.name})):localStorage.removeItem('puntaceniza.net')}catch(e){}};
+let netMsg='',joinCode='',myName='';
+
+/* --- anfitrión --- */
+function hostRoom(code,seats){NET={role:'host',code:code||newCode(),conns:[],seats:seats||{},me:netId,seen:{},rep:0,repSeen:0,secretSeen:false};netMsg='Creando la sala…';
+ const peer=NET.peer=new Peer(PREFIX+NET.code,peerOpts());
+ peer.on('open',()=>{netMsg='';saveNet();wake_();render()});
+ peer.on('connection',c=>{c.on('data',m=>hostGet(c,m));c.on('close',()=>{NET&&(NET.conns=NET.conns.filter(x=>x!==c),render())});c.on('open',()=>{NET.conns.push(c);send(c)})});
+ peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();netMsg='Recuperando la sala…';render();setTimeout(()=>NET&&hostRoom(NET.code,NET.seats),4000)}else{netMsg='Problema de conexión: '+e.type;render()}});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});render()}
+const online=t=>t===netId||NET.conns.some(c=>c.token===t&&c.open);
+const seatOf=t=>Object.keys(NET.seats).map(Number).find(i=>NET.seats[i].token===t);
+const state=()=>({t:'s',G,scn,dif,secretsOn,pick,seats:NET.seats,online:Object.fromEntries(Object.entries(NET.seats).map(([i,s])=>[i,online(s.token)])),rep:NET.rep});
+function send(c){try{if(!c.open)return;const m=state(),k=fotos.map(f=>(f||'').length+(f||'').slice(-24)).join();if(c.fk!==k){m.fotos=fotos;c.fk=k}c.send(m)}catch(e){}}
+const broadcast=()=>NET.conns.forEach(send);
+function takeSeat(t,i,name){const cur=seatOf(t);
+ if(G){const old=NET.seats[i];if(G.pj.some(p=>p.i===i)&&(!old||!online(old.token))){if(cur!==undefined)delete NET.seats[cur];NET.seats[i]={token:t,name:old?.name||clean(name)}}return}
+ if(NET.seats[i]&&NET.seats[i].token!==t)return;
+ if(cur!==undefined){delete NET.seats[cur];fotos[cur]='';pick=pick.filter(x=>x!==cur)}
+ if(cur===i){NET.seats[i].name=clean(name);jug[i]=clean(name)}else{NET.seats[i]={token:t,name:clean(name)};if(!pick.includes(i))pick.push(i);jug[i]=clean(name)}saveNet()}
+/* quién puede mandar la jugada: el dueño del personaje en turno; si no está, el anfitrión */
+function may(t){const i=P().i,s=NET.seats[i];return s&&online(s.token)?s.token===t:t===netId}
+const TURN=['act','reroll','accept','choose','power','hide','morse','piece','dial'];
+function hostRun(t,fn,a){if(!G||!TURN.includes(fn)||!may(t))return;
+ G.cine=[];G.report=null;
+ const num=v=>Number.isInteger(v)&&v>=0&&v<64;
+ if(fn==='act'){const[k,v]=a;if(!['go','do','hit','kit','salt','heal','chest','lens','valve','end'].includes(k))return;if(k==='go'&&!(v in POS))return;W.act(k,v)}
+ else if(fn==='reroll'){if(G.modal&&P().hunch>0){W.reroll()}}
+ else if(fn==='accept'){if(G.modal)W.accept()}
+ else if(fn==='choose'){if(G.choice&&(a[0]===0||a[0]===1))W.choose(a[0])}
+ else if(fn==='power')W.power();else if(fn==='hide')W.hide();
+ else if(fn==='morse'){if(G.morse&&P().pos==='R'&&G.morse.opts.includes(a[0])&&!foes().length)W.morse(a[0])}
+ else if(fn==='piece'){if(G.photo&&P().pos==='X'&&num(a[0])&&a[0]<9)W.piece(a[0])}
+ else if(fn==='dial'){if(P().pos==='O'&&num(a[0])&&a[0]<G.code.length)W.dial(a[0])}}
+function hostGet(c,m){if(!m||typeof m!=='object')return;
+ if(m.t==='hello'){c.token=String(m.token).slice(0,12);const i=seatOf(c.token);if(i!==undefined&&!G){jug[i]=NET.seats[i].name}}
+ else if(!c.token)return;
+ else if(m.t==='seat'){const i=+m.i;if(i>=0&&i<4){takeSeat(c.token,i,m.name)}}
+ else if(m.t==='foto'){const i=seatOf(c.token);if(i!==undefined&&typeof m.data==='string'&&m.data.length<200000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(m.data||'data:image/png;base64,'))fotos[i]=m.data}
+ else if(m.t==='do')hostRun(c.token,m.fn,Array.isArray(m.a)?m.a:[]);
+ render()}
+
+/* --- invitado --- */
+function joinRoom(code,name){code=String(code).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length<4){netMsg='Escribe el código de 4 letras.';return render()}
+ NET={role:'guest',code,name:clean(name),seats:{},online:{},me:netId,seen:{},rep:0,repSeen:0,secretSeen:false,conns:[]};netMsg='Conectando…';render();
+ const peer=NET.peer=new Peer(peerOpts());
+ const link=()=>{if(!NET||NET.peer!==peer)return;const c=NET.conn=peer.connect(PREFIX+code,{reliable:true});
+  c.on('open',()=>{netMsg='';c.send({t:'hello',token:netId});saveNet();wake_();render()});
+  c.on('data',guestGet);c.on('close',()=>{if(!NET||NET.conn!==c)return;netMsg='Se cortó la conexión. Reintentando…';render();setTimeout(link,3000)})};
+ peer.on('open',link);
+ peer.on('error',e=>{if(!NET)return;netMsg=e.type==='peer-unavailable'?'No encuentro esa sala. Revisa el código y que el anfitrión tenga el juego abierto.':'Problema de conexión: '+e.type;render();if(e.type==='peer-unavailable')setTimeout(link,4000)});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+let lastLog='';
+function guestGet(m){if(!m||m.t!=='s'||!NET)return;const had=!!G,top=G?.log?.[0];
+ G=m.G;scn=m.scn;dif=m.dif;secretsOn=m.secretsOn;pick=m.pick;NET.seats=m.seats;NET.online=m.online;NET.rep=m.rep;m.fotos?.forEach((f,i)=>fotos[i]=f||'');
+ if(!G){NET.seen={};NET.repSeen=0;NET.secretSeen=false}
+ else{if(!had)NET.repSeen=G.tide;const n=G.log.indexOf(top);if(had&&n!==0)G.log.slice(0,n<0?3:n).reverse().forEach(t=>cola.push(t))}
+ netMsg='';render();contar()}
+const toHost=o=>{try{NET.conn?.open&&NET.conn.send(o)}catch(e){}};
+
+/* --- acciones compartidas --- */
+const myIdx=()=>NET.role==='host'?seatOf(netId):Object.keys(NET.seats).map(Number).find(i=>NET.seats[i].token===netId);
+const myTurn=()=>{const i=P().i,s=NET.seats[i],on=NET.role==='host'?s&&online(s.token):s&&NET.online[i];return on?s.token===netId:NET.role==='host'};
+function claim(i){const name=myName||NET.name||PJ[i].r;if(NET.role==='host'){takeSeat(netId,i,name);render()}else toHost({t:'seat',i,name})}
+function wake_(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
+document.addEventListener?.('visibilitychange',()=>{if(NET&&!document.hidden)wake_()});
+function leaveNet(){try{NET.peer.destroy()}catch(e){}NET=null;netMsg='';callar();stopAmb();G=null;pick=[0,1];saveNet();try{localStorage.removeItem(KEY)}catch(e){}render()}
+
+/* envoltorios: el invitado envía, el anfitrión ejecuta y reparte */
+function remote(name,fn){return(...a)=>{if(NET?.role==='guest'){toHost({t:'do',fn:name,a});return}if(NET?.role==='host'&&G){if(!myTurn())return;G.cine=[];G.report=null}return fn(...a)}}
+const W={act,reroll,accept,choose,power,hide,morse,piece};
+act=remote('act',W.act);reroll=remote('reroll',W.reroll);accept=remote('accept',W.accept);choose=remote('choose',W.choose);power=remote('power',W.power);hide=remote('hide',W.hide);morse=remote('morse',W.morse);piece=remote('piece',W.piece);
+W.dial=dial;dial=remote('dial',W.dial);
+const _house2=house;house=()=>{_house2();if(NET)NET.rep++};
+const _start2=start;start=()=>{if(NET){if(NET.role!=='host'||!pick.length)return;pick.sort();NET.rep=0;NET.repSeen=0;NET.seen={};NET.secretSeen=false}_start2();if(NET){G.pass=null;render()}};
+const _reset=reset;reset=()=>{if(!NET)return _reset();if(NET.role!=='host')return;callar();stopAmb();G=null;NET.seen={};NET.secretSeen=false;render()};
+
+/* cada dispositivo ve sus propias escenas, su secreto y el resumen del turno */
+closeReport=()=>{if(NET){NET.repSeen=NET.rep;NET.repShow=null}else G.report=null;render()};
+const _nextCine=nextCine;nextCine=()=>{if(!NET)return _nextCine();NET.seen[G.cine[0]]=1;callar();render()};
+const _render2=render;render=()=>{const ae=document.activeElement,fid=ae&&(ae.id==='me'||ae.id==='code')?ae.id:'';
+ if(NET&&G){G.cine=Object.keys(G.seenCine||{}).filter(k=>!NET.seen[k]);G.help=false;G.pass=null;
+  G.report=null;if(NET.rep>NET.repSeen&&!G.end){const r=[];for(const t of G.log){if(/^— .* —$/.test(t)){break}r.unshift(t)}G.report=r}}
+ _render2();if(NET?.role==='host'){broadcast();saveNet()}
+ if(NET)decorate();else delete document.body.dataset.wait;
+ if(fid){const n=document.getElementById(fid);if(n){n.focus();n.setSelectionRange?.(n.value.length,n.value.length)}}};
+const _overlay2=overlay;overlay=()=>{if(!NET||!G)return _overlay2();
+ const i=myIdx(),p=G.pj.find(q=>q.i===i);
+ if(p?.sec&&!NET.secretSeen&&!G.cine.length&&!G.end)return `<div class="veil solid"><div class="sheet">${pic(p.i)}<h2>${p.n}, tu objetivo secreto</h2><h3>${SECRETS[p.sec][0]}</h3><p>${SECRETS[p.sec][1]}</p><p class="dim">Que nadie más mire.</p>${B('Entendido','NET.secretSeen=true;render()',{c:'go'})}</div></div>`;
+ let h=_overlay2();
+ if(!myTurn()){if(G.modal&&!G.cine.length)return '';if(G.choice&&!G.cine.length)h=h.replace(/<button[\s\S]*?<\/button>/g,'')+'';
+  if(G.choice&&!G.cine.length)h=h.replace('</p>',`</p><p class="dim">${P().n} está decidiendo. Discútanlo.</p>`)}
+ if(G.end&&NET.role!=='host')h=h.replace(/<button[^>]*reset\(\)[\s\S]*?<\/button>/,'<p class="dim">El anfitrión puede empezar otra partida.</p>');
+ return h};
+/* en la pantalla del que no juega, los controles quedan apagados */
+function decorate(){const el=document.getElementById('app'),mine=!G||myTurn();document.body.dataset.wait=mine?'':'1';
+ if(!G||!el.querySelectorAll)return;
+ if(!mine)el.querySelectorAll('button[onclick^="act("],button[onclick^="power("],button[onclick^="hide("],button[onclick^="morse("],button[onclick^="piece("],button[onclick^="dial("]').forEach(b=>b.disabled=true);
+ const i=myIdx(),p=G.pj.find(q=>q.i===i),bar=el.querySelector('header');
+ bar?.insertAdjacentHTML('afterend',`<div class="netbar ${mine?'mine':''}"><span>${mine?'Te toca jugar':'Juega '+P().n}${p?` · eres ${p.n}`:' · estás mirando'} · sala <b>${NET.code}</b></span>${p?.sec?B('Mi secreto','NET.secretSeen=false;render()',{c:'mini'}):''}${!p?G.pj.filter(q=>!(NET.role==='host'?NET.seats[q.i]&&online(NET.seats[q.i].token):NET.online[q.i])).map(q=>B('Ser '+q.n,`claim(${q.i})`,{c:'mini'})).join(''):''}${netMsg?`<em>${netMsg}</em>`:''}</div>`)}
+
+/* sala de espera */
+const invite=()=>location.href.split('#')[0].split('?')[0]+'?sala='+NET.code;
+function share(){const u=invite();if(navigator.share)navigator.share({title:'Punta Ceniza',text:'Entra a mi partida. Código '+NET.code,url:u}).catch(()=>{});else navigator.clipboard?.writeText(u).then(()=>{netMsg='Enlace copiado.';render()})}
+function lobby(){const host=NET.role==='host',mine=myIdx();
+ return `<div class="hero">${scene(scn)}<div class="title"><h1>Sala ${NET.code}</h1><p>${S().t}. ${host?'Comparte el código y espera a que elijan su personaje.':'Elige tu personaje y espera al anfitrión.'}</p></div></div>
+ ${netMsg?`<div class="alert">${netMsg}</div>`:''}
+ ${host?`<p class="row">${B('Compartir enlace','share()',{c:'go'})}</p><p class="dim small">${invite()}</p>`:''}
+ <label for="me">Tu nombre</label><input id="me" maxlength="16" value="${clean(myName||NET.name||'')}" oninput="myName=this.value" onchange="myIdx()!==undefined&&claim(myIdx())" placeholder="Escribe tu nombre y elige un rol">
+ ${PJ.map((p,i)=>{const s=NET.seats[i],me=mine===i;return `<div class="role ${s?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${s?(me?'Eres tú: ':'Elegido por ')+(s.name||'alguien'):p.x}</small></span><em>${me?'✓':s?'●':'+'}</em>`,`claim(${i})`,{c:'pickrole',d:!!s&&!me})}${me?`<div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label></div><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
+ ${host?`<h2>Historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
+ <h2>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length||1)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
+ <div class="box">${B(secretsOn?'🤫 Objetivos secretos: sí':'Objetivos secretos: no','secretsOn=!secretsOn;render()',{c:'ghost'})}</div>`:''}
+ <p class="row">${soundBtn()}${vozBtn()}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
+ ${host?`<div class="dock">${B(pick.length?`Empezar con ${pick.length} jugador(es) ▸`:'Falta que alguien elija un rol','start()',{c:'go',d:!pick.length})}</div>`:''}`}
+const _setup2=setup;setup=()=>{if(NET)return lobby();
+ return `<div class="box netjoin"><h2>Jugar con varios celulares</h2>${netMsg?`<div class="alert">${netMsg}</div>`:''}<div class="row">${B('Crear sala','myName=\'\';hostRoom();scrollTo(0,0)',{c:'go'})}</div><div class="row"><input id="code" maxlength="4" placeholder="Código" value="${joinCode}" oninput="joinCode=this.value.toUpperCase()">${B('Unirme',"joinRoom(joinCode,myName)")}</div><p class="dim small">O sigue abajo para jugar en un solo dispositivo.</p></div>`+_setup2()};
+const _keep=keep;keep=(i,v)=>{if(NET?.role==='guest')toHost({t:'foto',data:v});const g=fotos[i];_keep(i,v)};
+
+/* al abrir: enlace de invitación o partida en red anterior */
+function netBoot(){if(typeof Peer==='undefined')return;
+ const q=new URLSearchParams(location.search||'').get('sala');let s=null;try{s=JSON.parse(localStorage.getItem('puntaceniza.net'))}catch(e){}
+ if(q&&!(s?.role==='host'&&s.code===q.toUpperCase())){joinCode=q.toUpperCase().slice(0,4);joinRoom(joinCode,s?.name||'')}
+ else if(s?.role==='host'){hostRoom(s.code,s.seats);for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
+ else if(s?.role==='guest')joinRoom(s.code,s.name)}
+
+window.claude?.hot?.snapshot?.(()=>({G}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
