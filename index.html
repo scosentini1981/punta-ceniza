@@ -101,11 +101,21 @@ body{transition:box-shadow 1s}body::after{content:'';position:fixed;inset:0;poin
 .netjoin .row{gap:8px;margin-top:8px}.netjoin input{width:8em;text-transform:uppercase;letter-spacing:4px;margin:0}
 
 #man{position:fixed;inset:0;z-index:99;background:#0b1418;display:flex;flex-direction:column}#man iframe{flex:1;border:0;width:100%}#man>button{margin:8px}
+
+#fab{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:52px;height:52px;min-height:0;border-radius:50%;padding:0;font-size:1.4rem;box-shadow:0 4px 14px #000a}
+#fab em{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font:800 .75rem/20px 'Nunito Sans',sans-serif}
+#chat{position:fixed;z-index:45;right:0;bottom:0;width:min(420px,100%);height:min(70dvh,560px);display:flex;flex-direction:column;background:#0f1d23;border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 30px #000c}
+#chat button{width:auto;min-height:0;margin:0;padding:8px 12px}#chat .ch{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+#chat .cl{flex:1;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#chat .cm{align-self:flex-start;max-width:85%;background:#1a2f37;border-radius:12px;padding:6px 10px;overflow-wrap:anywhere}#chat .cm.own{align-self:flex-end;background:#12301f}#chat .cm b{display:block;font-size:.72rem}
+#chat .cq{display:flex;gap:6px;overflow-x:auto;padding:4px 12px}#chat .cq button{white-space:nowrap;font-size:.8rem;padding:5px 10px}
+#chat .cf{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#chat input{flex:1;min-width:0;margin:0;font-size:16px;letter-spacing:normal;text-transform:none}
+#toast{position:fixed;z-index:41;left:12px;right:76px;bottom:calc(88px + env(safe-area-inset-bottom));background:#12301f;border:1px solid var(--ok);border-radius:12px;padding:8px 12px;font-size:.9rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </head>
 <body><main id="app"></main>
-<script src="peerjs.js?v=11"></script>
-<script src="arte.js?v=11"></script>
-<script src="escenas.js?v=11"></script>
-<script src="juego.js?v=11"></script>
+<script src="peerjs.js?v=12"></script>
+<script src="arte.js?v=12"></script>
+<script src="escenas.js?v=12"></script>
+<script src="juego.js?v=12"></script>
 </body></html>
