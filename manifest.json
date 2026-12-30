@@ -2,7 +2,7 @@
  "id": "/punta-ceniza/",
  "name": "Punta Ceniza",
  "short_name": "Punta Ceniza",
- "description": "Juego cooperativo de terror e investigación para 1 a 4 jugadores.",
+ "description": "La marea sube y la radio del faro no contesta. Terror e investigación cooperativa para 1 a 4 jugadores: exploren salas, descifren pistas en morse y fotos rotas, abran el cofre y escapen antes de que se acaben las rondas. Todos ganan o todos pierden. Dos historias, voz en off, criaturas que acechan, objetivos secretos y varios finales. Jueguen en un solo celular o cada uno con el suyo, con chat.",
  "lang": "es",
  "start_url": "/punta-ceniza/",
  "scope": "/punta-ceniza/",
@@ -31,6 +31,29 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "captura-1.jpg",
+   "sizes": "780x1520",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "El mapa y el turno"
+  },
+  {
+   "src": "captura-2.jpg",
+   "sizes": "780x1520",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Cada sala esconde algo"
+  },
+  {
+   "src": "captura-3.jpg",
+   "sizes": "390x844",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Chat entre jugadores"
   }
  ]
 }
