@@ -276,10 +276,10 @@ function goalText(){const p=P(),n=G.code.length,got=G.clues.filter(Boolean).leng
 
 function setup(){return `<div class="hero">${scene(scn)}<div class="title"><h1>${S().t}</h1><p>${S().intro}</p></div></div>
  <h2><b class="step">1</b>Elijan la historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
- <h2><b class="step">2</b>Elijan su rol</h2><div class="dim">De 1 a 4 jugadores, en este mismo dispositivo.</div>${PJ.map((p,i)=>{const on=pick.includes(i);return `<div class="role ${on?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${p.x}</small></span><em>${on?'✓':'+'}</em>`,`tog(${i})`,{c:'pickrole'})}
+ <h2><b class="step">2</b>Elijan su rol</h2><div class="two">${B('<b>🧍 Un jugador</b>','setSolo(true)',{c:'dif '+(solo?'on':'')})}${B('<b>👥 Grupo (2 a 4)</b>','setSolo(false)',{c:'dif '+(solo?'':'on')})}</div><div class="dim">${solo?'Juegas tú solo: elige un personaje.':'De 2 a 4 jugadores, pasándose este dispositivo.'}</div>${PJ.map((p,i)=>{const on=pick.includes(i);return `<div class="role ${on?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${p.x}</small></span><em>${on?'✓':'+'}</em>`,`tog(${i})`,{c:'pickrole'})}
  <div class="stats">${[['Salud',p.hp],['Calma',p.sa],['Fuerza',p.F],['Agudeza',p.A],['Temple',p.T],['Sigilo',p.S]].map(([n,v])=>`<span>${n}<b>${v}</b></span>`).join('')}</div>${on?`<label for="n${i}">Nombre del jugador</label><input id="n${i}" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre" value="${clean(jug[i])}" oninput="setName(${i},this.value)"><div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label>${fotos[i]?B('Quitar foto',`keep(${i},'')`):''}</div><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
  <h2><b class="step">3</b>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
- <div class="box"><b>Con ${pick.length} jugador(es)</b><div class="dim">${pick.length?cfgText(pick.length):'Elijan al menos un rol.'}</div></div><p class="row">${soundBtn()}${vozBtn()}${B('▶ Escuchar la historia','oirIntro()',{c:'ghost'})}</p>
+ <div class="box"><b>${pick.length===1?'Partida en solitario':'Con '+pick.length+' jugadores'}</b><div class="dim">${pick.length?cfgText(pick.length):'Elijan al menos un rol.'}</div></div><p class="row">${soundBtn()}${vozBtn()}${B('▶ Escuchar la historia','oirIntro()',{c:'ghost'})}</p>
  <div class="dock">${B(pick.length?'Empezar partida ▸':'Elijan un rol para empezar','start()',{c:'go',d:!pick.length})}</div>`}
 
 function mapHtml(){const p=P();
@@ -330,7 +330,10 @@ function render(){save();const el=document.getElementById('app');
  <details class="box"><summary><b>Diario completo</b></summary><div id="log">${G.log.map(t=>`<p>${t}</p>`).join('')}</div></details>
  <p class="row">${soundBtn()}${vozBtn()}${B(G.quit?'Confirmar: borrar partida':'Abandonar partida',G.quit?'reset()':'G.quit=true;render()',{c:'ghost'})}</p></div></div>
  <div class="dock"><div class="turn"><div style="--c:${COL[p.i]}" class="who">${pic(p.i)}<div><b>${p.n}</b><div class="pips">${Array.from({length:nActs(p)},(_,i)=>`<i class="${i<G.acts?'on':''}"></i>`).join('')}<span>★ ${p.hunch}</span></div></div></div>${B('Terminar turno ▸',"act('end')",{c:G.acts<1?'go':'',d:!!G.end})}</div></div>${overlay()}`}
-function tog(i){pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];render()}
+let solo=false;try{solo=localStorage.getItem('puntaceniza.solo')==='1'}catch(e){}
+if(solo)pick=[0];
+function setSolo(v){solo=v;try{localStorage.setItem('puntaceniza.solo',v?'1':'')}catch(e){}pick=v?[pick[0]??0]:[0,1];render()}
+function tog(i){if(solo){pick=[i];return render()}pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];render()}
 function reset(){callar();stopAmb();G=null;try{localStorage.removeItem(KEY)}catch(e){}render()}
 function boot(d){setTimeout(netBoot,0);G=d&&d.G||null;if(!G)try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(G&&G.v!==3)G=null;render()}
 /* ===== paquete épico: cazador, marea, decisiones, poderes, secretos, acertijos, escenas ===== */
@@ -498,7 +501,7 @@ const saveNet=()=>{try{NET?localStorage.setItem('puntaceniza.net',JSON.stringify
 let netMsg='',joinCode='',myName='';
 
 /* --- anfitrión --- */
-function hostRoom(code,seats){NET={role:'host',code:code||newCode(),conns:[],seats:seats||{},me:netId,seen:{},rep:0,repSeen:0,secretSeen:false};netMsg='Creando la sala…';
+function hostRoom(code,seats){NET={role:'host',code:code||newCode(),conns:[],seats:seats||{},me:netId,seen:{},rep:0,repSeen:0,secretSeen:false};netMsg='Creando la sala…';pick=Object.keys(NET.seats).map(Number);
  const peer=NET.peer=new Peer(PREFIX+NET.code,peerOpts());
  peer.on('open',()=>{netMsg='';saveNet();wake_();render()});
  peer.on('connection',c=>{c.on('data',m=>hostGet(c,m));c.on('close',()=>{NET&&(NET.conns=NET.conns.filter(x=>x!==c),render())});c.on('open',()=>{NET.conns.push(c);send(c)})});
@@ -560,7 +563,7 @@ const myTurn=()=>{const i=P().i,s=NET.seats[i],on=NET.role==='host'?s&&online(s.
 function claim(i){const name=myName||NET.name||PJ[i].r;if(NET.role==='host'){takeSeat(netId,i,name);render()}else toHost({t:'seat',i,name})}
 function wake_(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 document.addEventListener?.('visibilitychange',()=>{if(NET&&!document.hidden)wake_()});
-function leaveNet(){try{NET.peer.destroy()}catch(e){}NET=null;netMsg='';callar();stopAmb();G=null;pick=[0,1];saveNet();try{localStorage.removeItem(KEY)}catch(e){}render()}
+function leaveNet(){try{NET.peer.destroy()}catch(e){}NET=null;netMsg='';callar();stopAmb();G=null;pick=solo?[0]:[0,1];saveNet();try{localStorage.removeItem(KEY)}catch(e){}render()}
 
 /* envoltorios: el invitado envía, el anfitrión ejecuta y reparte */
 function remote(name,fn){return(...a)=>{if(NET?.role==='guest'){toHost({t:'do',fn:name,a});return}if(NET?.role==='host'&&G){if(!myTurn())return;G.cine=[];G.report=null}return fn(...a)}}
