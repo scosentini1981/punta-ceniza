@@ -3,9 +3,9 @@ let voz=true,cola=[];
 try{voz=localStorage.getItem('puntaceniza.voz')!=='0'}catch(e){}
 /* voz grabada (Piper «daniela») para la historia; lo que lleva nombres de jugadores usa la voz del equipo */
 let vIdx=null,vTurno=0;const vBin={},vAud=new Audio();
-fetch('voz-idx.json?v=17').then(r=>r.json()).then(j=>vIdx=j).catch(()=>{});
+fetch('voz-idx.json?v=18').then(r=>r.json()).then(j=>vIdx=j).catch(()=>{});
 const norma=t=>String(t).replace(/[✦♥✺★—«»]/g,' ').replace(/\s+/g,' ').trim();
-const vParte=n=>vBin[n]||(vBin[n]=fetch(n+'?v=17').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete vBin[n];throw e}));
+const vParte=n=>vBin[n]||(vBin[n]=fetch(n+'?v=18').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete vBin[n];throw e}));
 function callar(){cola=[];vTurno++;vAud.pause();}
 /* en voz alta cada jugador es su rol: así todo sale con la voz grabada */
 const comoRol=t=>{const l=(G?.pj||[]).filter(p=>p.n!==PJ[p.i].r).sort((a,b)=>b.n.length-a.n.length);if(!l.length)return t;
@@ -517,7 +517,7 @@ function hostRoom(code,seats){const prev=NET?.chat||[];NET={chat:prev,role:'host
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});render()}
 const online=t=>t===netId||NET.conns.some(c=>c.token===t&&c.open);
 const seatOf=t=>Object.keys(NET.seats).map(Number).find(i=>NET.seats[i].token===t);
-const state=()=>({t:'s',G,scn,dif,secretsOn,pick,seats:NET.seats,online:Object.fromEntries(Object.entries(NET.seats).map(([i,s])=>[i,online(s.token)])),rep:NET.rep});
+let state=()=>({t:'s',G,scn,dif,secretsOn,pick,seats:NET.seats,online:Object.fromEntries(Object.entries(NET.seats).map(([i,s])=>[i,online(s.token)])),rep:NET.rep});
 function send(c){try{if(!c.open)return;const m=state(),k=fotos.map(f=>(f||'').length+(f||'').slice(-24)).join();if(c.fk!==k){m.fotos=fotos;c.fk=k}c.send(m)}catch(e){}}
 const broadcast=()=>NET.conns.forEach(send);
 function takeSeat(t,i,name){const cur=seatOf(t);
@@ -633,8 +633,8 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function legal(){manual('legal.html?v=17','Créditos y aviso legal')}
-function manual(src='manual.html?v=17',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+function legal(){manual('legal.html?v=18','Créditos y aviso legal')}
+function manual(src='manual.html?v=18',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
  d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
@@ -781,6 +781,158 @@ function introShow(){const d=document.getElementById('intro');if(!d)return;clear
 function introNext(){if(introI<0||introI>=INTRO.length-1)return;introI++;introShow()}
 function introClose(){clearTimeout(introT);AU.voz.onended=null;const d=document.getElementById('intro');if(d){d.remove();AU.voz.pause();AU.mus.paused||fade(AU.mus,0,1200)}introI=-1;try{localStorage.setItem('causaraiz.intro2','1')}catch(e){}}
 setTimeout(()=>{let seen;try{seen=localStorage.getItem('causaraiz.intro2')||''}catch(e){seen=1}if(!seen&&!G&&!NET&&!navigator.webdriver&&!/sala=/.test(location.search)){introGate()}},400);
+/* ===== Reto: reloj real, tablero de causas, hallazgos por rol, peligro propio de cada caso, hilo común y puntaje ===== */
+const SLOTS=[['I','Causa inmediata','¿Qué lo provocó?'],['B1','Causa básica A','¿Por qué pasó eso?'],['R1','Causa de gestión A','¿Qué falló en la organización?'],['B2','Causa básica B','¿Qué más tuvo que pasar?'],['R2','Causa de gestión B','¿Qué falló en la organización?']];
+const ROL_DE=['del informático','de la agente de campo','de la médica forense','del periodista'];
+const ROL_A=['El informático','La agente de campo','La médica forense','El periodista'];
+/* c: hueco del árbol que ocupa (null = pista falsa) · d: recuerdo distorsionado */
+const CARDS={
+faro:[
+{id:'f1',rol:2,room:'X',c:'I',t:'La lámpara llamaba al mar',x:'Las marcas de sal en el farero muestran que el agua subía cada vez que se encendía la lámpara, con cielo despejado.',d:'Las marcas de sal muestran que el agua subió por una tormenta que venía del sur.'},
+{id:'f2',rol:0,room:'R',c:'B1',t:'La lente fue reemplazada',x:'El registro de radio confirma que el farero retiró la lente y puso la piedra que dejó la bajante.',d:'El registro de radio dice que el farero solo limpió la lente con un paño.'},
+{id:'f3',rol:3,room:'B',c:'R1',t:'Cambios sin autorización',x:'En el faro cualquiera podía modificar el equipo: no había que pedir permiso ni anotar el cambio.',d:'El cambio de lente figura aprobado por el inspector de puertos.'},
+{id:'f4',rol:1,room:'G',c:'B2',t:'Un hombre solo y sin relevo',x:'La silla, la cama y los platos son de una sola persona. Hacía guardias seguidas, sin descanso ni compañía.',d:'En el taller hay ropa de dos hombres que se turnaban cada semana.'},
+{id:'f5',rol:3,room:'M',c:'R2',t:'Nadie controlaba el faro',x:'El último relevo y la última inspección firmados tienen dos años. La oficina de puertos archivó los avisos.',d:'El último inspector firmó hace una semana y no vio nada raro.'},
+{id:'f6',rol:2,room:'C',c:null,t:'La maldición del capellán',x:'Un sermón anotado culpa a una maldición antigua sobre la punta.'},
+{id:'f7',rol:1,room:'W',c:null,t:'El muelle roto',x:'Hay tablas arrancadas en el muelle. Parecen rotas por una lancha.'},
+{id:'f8',rol:0,room:'K',c:null,t:'El motor de la lámpara',x:'Una factura vieja muestra que el motor giratorio fue reparado el año anterior.'}],
+mina:[
+{id:'m1',rol:1,room:'X',c:'I',t:'El nivel quedó seco',x:'La marca de agua en la roca está fresca: el nivel inferior se vació y la veta quedó al aire.',d:'La marca de agua indica que el nivel inferior sigue inundado hasta el techo.'},
+{id:'m2',rol:0,room:'R',c:'B1',t:'Las bombas trabajaron',x:'El tablero registra cientos de horas de bombeo después de la clausura. Fue un drenaje planificado.',d:'El tablero muestra que las bombas están sin corriente desde la clausura.'},
+{id:'m3',rol:3,room:'B',c:'R1',t:'El precio del mineral',x:'Un memorando ordena drenar para volver a extraer. Se priorizó la producción y nadie evaluó el riesgo.',d:'El memorando pide esperar el informe técnico antes de tocar el agua.'},
+{id:'m4',rol:2,room:'C',c:'B2',t:'Nadie sabía del peligro',x:'El sereno y los primeros mineros no tenían ninguna marca de protección: entraron sin saber qué había abajo.',d:'Los cuerpos muestran que los mineros entraron preparados y sabían a qué se enfrentaban.'},
+{id:'m5',rol:0,room:'M',c:'R2',t:'El informe que no se abrió',x:'El informe de clausura sigue en su sobre cerrado. No había forma de que las lecciones llegaran a quien decidía.',d:'El informe de clausura fue leído y firmado por todo el directorio.'},
+{id:'m6',rol:3,room:'K',c:null,t:'Los vecinos y la sirena',x:'Se comenta en el pueblo que unos chicos entraban a tocar la sirena.'},
+{id:'m7',rol:1,room:'W',c:null,t:'Un puntal quebrado',x:'Hay un puntal partido en la fragua, viejo y con óxido.'},
+{id:'m8',rol:2,room:'G',c:null,t:'Alcohol en el comedor',x:'Quedaron botellas vacías de la última cena del turno.'}],
+hosp:[
+{id:'h1',rol:2,room:'G',c:'I',t:'El contagio viaja por el aire',x:'Los primeros enfermos estaban en alas distintas y nunca se tocaron. Solo compartían la ventilación.',d:'Todos los primeros enfermos habían comido lo mismo en la guardia.'},
+{id:'h2',rol:1,room:'M',c:'B1',t:'Filtro saturado',x:'El filtro de la campana del laboratorio está tapado y vencido. La muestra pasó de largo.',d:'El filtro de la campana es nuevo y está bien colocado.'},
+{id:'h3',rol:3,room:'B',c:'R1',t:'Recorte en mantenimiento',x:'Un correo de compras pasa el cambio de filtros al año siguiente por presupuesto, sin analizar qué riesgo quedaba.',d:'El correo de compras confirma que los filtros se cambiaron en fecha.'},
+{id:'h4',rol:0,room:'R',c:'B2',t:'Aviso cerrado sin trabajo',x:'El sistema muestra el aviso del filtro como cerrado, sin repuesto, firma ni fecha de ejecución.',d:'El sistema muestra el aviso abierto y con un técnico asignado para mañana.'},
+{id:'h5',rol:0,room:'K',c:'R2',t:'Nadie verificaba los cierres',x:'El procedimiento permite que la misma persona cierre su propio aviso. No existe control posterior.',d:'El procedimiento exige una segunda firma, y siempre se cumplió.'},
+{id:'h6',rol:3,room:'C',c:null,t:'El paciente de la ruta',x:'Se rumorea que un camionero enfermo llegó esa noche por la ruta.'},
+{id:'h7',rol:1,room:'W',c:null,t:'El grupo electrógeno',x:'El grupo electrógeno tuvo un corte breve tres días antes.'},
+{id:'h8',rol:2,room:'D',c:null,t:'Guantes en mal estado',x:'Hay una caja de guantes vencidos en el depósito.'}]};
+const HECHO={faro:'El mar avanzó sobre la hostería sin tormenta.',mina:'La veta despertó y la mina cobró vidas.',hosp:'El contagio tomó el hospital.'};
+/* hilo que une los expedientes */
+const HILO={faro:'En el forro de la bitácora hay un sello: un ojo cerrado y las iniciales A. V. Alguien le pagó al farero por la piedra.',mina:'El memorando que ordenó drenar lleva el mismo sello: un ojo cerrado y las iniciales A. V.',hosp:'La muestra «Cero» llegó al hospital en un envío sin remitente, con un sello que ya conocen: el ojo cerrado. A. V.'};
+const EPILOGO='Tres épocas, tres desastres y una sola firma. Quien sea A. V. no provocó las fallas: las buscó. Encontró lugares donde nadie controlaba y puso ahí lo que quería despertar. El próximo expediente ya tiene nombre.';
+const DESASTRE={faro:['El faro se apaga','Se acabó el tiempo. La lámpara estalla, el faro queda a oscuras y el mar entra sin nada que lo detenga. La Regresión los expulsa de golpe.'],
+ mina:['La mina colapsa','Se acabó el tiempo. El cerro cruje entero y las galerías se cierran una detrás de otra. La Regresión los expulsa de golpe.'],
+ hosp:['Contagio masivo','Se acabó el tiempo. El aislamiento estalla y el aire lleva el contagio hasta el pueblo. La Regresión los expulsa de golpe.']};
+const AVISO={10:'Quedan diez minutos.',5:'Quedan cinco minutos. La Regresión empieza a fallar.',1:'Queda un minuto.'};
+const MECA={faro:['🌊 Pleamar y bajamar','La marea cambia cada dos rondas. Con pleamar, el agua tapa el sótano, la cisterna y la despensa: ahí no se puede buscar evidencia.'],
+ mina:['💨 El aire se agota','Cada dos rondas se consume aire. Recárguenlo en la bocamina o en la fragua. Sin aire, pierden salud.'],
+ hosp:['☣ Contagio oculto','Compartir sala con un infectado puede contagiar sin que se note. La médica forense lo detecta. Se limpia en Descontaminación.']};
+
+/* --- reloj --- */
+const DURS=[30,45,60,0];
+let durSel=null;try{const v=localStorage.getItem('causaraiz.dur');if(v!==null&&v!=='')durSel=+v}catch(e){}
+const tiempos=()=>{try{return JSON.parse(localStorage.getItem('causaraiz.tiempos'))||[]}catch(e){return[]}};
+const promedio=()=>{const l=tiempos();return l.length>2?Math.round(l.reduce((a,b)=>a+b,0)/l.length):0};
+const sugerido=()=>{const m=promedio();return m?Math.min(90,Math.max(20,Math.ceil(m*1.15/5)*5)):45};
+const durActual=()=>durSel??sugerido();
+function setDur(v){durSel=v;try{localStorage.setItem('causaraiz.dur',v)}catch(e){}render()}
+const restante=()=>{const c=G?.reloj;if(!c)return 0;return Math.max(0,c.rest-(c.on&&!c.pausa?Date.now()-c.at:0))};
+const sincroniza=()=>{const c=G?.reloj;if(!c)return;c.rest=restante();c.at=Date.now()};
+const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const manda=()=>!NET||NET.role==='host';
+function pausa(){if(!G?.reloj||!manda())return;sincroniza();G.reloj.pausa=!G.reloj.pausa;render()}
+function durHtml(){const d=durActual(),m=promedio();
+ return `<h2><b class="step">3</b>Tiempo para resolverlo</h2><div class="three dur">${DURS.map(v=>B(v?`<b>${v} min</b><small>${v===sugerido()?'sugerido':v<sugerido()?'exigente':'tranquilo'}</small>`:'<b>Sin reloj</b><small>por rondas</small>',`setDur(${v})`,{c:'dif '+(d===v?'on':'')})).join('')}</div><div class="dim">${m?`Sus partidas duran en promedio ${m} minutos.`:'Cuando terminen tres partidas, el tiempo sugerido sale del promedio de ustedes.'}</div>`}
+setInterval(()=>{if(!G||!G.reloj||G.end||G.reloj.pausa)return;
+ const c=G.reloj;if(!c.on){if(!G.cine.length&&!G.pass){c.on=true;c.at=Date.now()}return}
+ const r=restante(),el=document.getElementById('crono');if(el){el.textContent=mmss(r);el.className=r<3e5?'bad':''}
+ if(!manda())return;
+ for(const m of [10,5,1])if(r<=m*6e4&&r>0&&!c.av[m]&&G.dur>m){c.av[m]=1;log(AVISO[m]);sfx('spawn');render();contar();return}
+ if(r<=0){G.end='lose';G.tiempo=true;G.modal=null;G.choice=null;G.tree=null;log(DESASTRE[G.sc][0]+'.');sfx('spawn');render();contar()}},500);
+
+/* --- partida --- */
+const _reto_start=start;start=()=>{_reto_start();if(!G)return;const d=durActual();G.dur=d;G.cards={};G.slots={};G.intentos=0;G.solved=false;G.tiempo=false;G.inicio=Date.now();G.aire={};G.inf={};
+ if(d){G.reloj={rest:d*6e4,at:Date.now(),on:false,pausa:false,av:{}};G.max=999}
+ G.pj.forEach(p=>{G.aire[p.i]=10;G.inf[p.i]=0});render()};
+
+/* --- hallazgos por rol --- */
+const carta=id=>CARDS[G.sc].find(c=>c.id===id),enEquipo=r=>G.pj.some(p=>p.i===r&&!p.out);
+const pleamar=()=>G.sc==='faro'&&Math.floor(G.tide/2)%2===1;
+const _reto_acts=acts;acts=room=>{const L=_reto_acts(room);if(!G||!G.cards)return L;const p=P();
+ for(const c of CARDS[G.sc]){if(c.room!==room)continue;const got=G.cards[c.id];
+  const agua=pleamar()&&['V','X','D'].includes(room)?'La marea tapa la sala':'';
+  if(!got){const otro=enEquipo(c.rol)&&p.i!==c.rol;
+   L.push({id:'ev_'+c.id,label:`🔎 Buscar evidencia ${ROL_DE[c.rol]}`,hint:enEquipo(c.rol)?'Solo ese rol sabe leerla':'Nadie tiene ese rol: cuesta más',...(enEquipo(c.rol)?{}:{test:'A'}),block:agua||(otro?`La tiene que mirar ${ROL_A[c.rol].toLowerCase()}`:''),
+    ok:()=>{G.cards[c.id]={por:enEquipo(c.rol)?c.rol:P().i,mal:c.d&&P().SA<=2?1:0};log('Nueva evidencia: '+c.t+'.');if(G.cards[c.id].mal)log('El recuerdo llega borroso.')}})}
+  else if(got.mal&&got.por===p.i)L.push({id:'rv_'+c.id+'_'+G.tide,label:'🌀 Volver a recordar: '+c.t,hint:'Con 3 de calma o más',block:agua||(p.SA<3?'Necesitas 3 de calma':''),ok:()=>{G.cards[c.id].mal=0;log('El recuerdo se aclara.')}})}
+ if(G.sc==='mina'&&(room==='S'||room==='W')&&(G.aire[p.i]??10)<10)L.push({id:'aire_'+G.tide+'_'+p.i,label:'💨 Recargar aire',hint:'Vuelve a 10',ok:()=>{G.aire[P().i]=10;log(P().n+' recarga aire.')}});
+ if(G.sc==='hosp'&&room==='X'&&G.pj.some(q=>q.pos===room&&G.inf[q.i]>0))L.push({id:'lav_'+G.tide+'_'+p.i,label:'🚿 Descontaminarse',hint:'Limpia a todos en la sala',ok:()=>{G.pj.forEach(q=>{if(q.pos==='X')G.inf[q.i]=0});log('El equipo queda descontaminado.')}});
+ return L};
+
+/* --- peligro propio de cada caso --- */
+const _reto_house=house;house=()=>{_reto_house();if(!G||G.end||!G.cards)return;const vivos=G.pj.filter(p=>!p.out);
+ if(G.sc==='faro'&&G.tide%2===0)log(pleamar()?'Sube la pleamar. El agua tapa las salas bajas.':'Baja la marea. Las salas bajas quedan al descubierto.');
+ if(G.sc==='mina'&&G.tide%2===0)vivos.forEach(p=>{G.aire[p.i]=Math.max(0,G.aire[p.i]-1);if(G.aire[p.i]===2)log(p.n+' casi no tiene aire.');if(!G.aire[p.i]){log(p.n+' se ahoga sin aire.');hurt(p,1,0)}});
+ if(G.sc==='hosp')vivos.forEach(p=>{const cerca=foes(p.pos).length||G.flood[p.pos]||vivos.some(q=>q!==p&&q.pos===p.pos&&G.inf[q.i]>1);
+   if(G.inf[p.i]){G.inf[p.i]++;if(G.inf[p.i]>3&&G.tide%2===0){log(p.n+' tose sangre. Está contagiado.');hurt(p,1,0)}}else if(cerca&&rnd(3)===0)G.inf[p.i]=1;
+   if(G.inf[p.i]>1&&vivos.some(q=>q.i===2&&q.pos===p.pos))log('La médica forense detecta contagio en '+p.n+'.')});
+ check()};
+const detecta=p=>G.inf[p.i]>3||(G.inf[p.i]>1&&G.pj.some(q=>q.i===2&&!q.out&&q.pos===p.pos));
+
+/* --- tablero de causas --- */
+let verT=false,elegida=null;
+const veo=id=>!NET||G.cards[id].por===myIdx()||!enEquipo(G.cards[id].por);
+const texto=id=>{const c=carta(id);return G.cards[id].mal?c.d:c.x};
+function ponerEn(id,s){if(!G||G.end||!G.cards)return;if(NET?.role==='guest'){toHost({t:'board',op:'poner',id,s});return}
+ for(const k in G.slots)if(G.slots[k]===id||k===s)delete G.slots[k];if(s&&G.cards[id])G.slots[s]=id;render()}
+function cerrarCaso(){if(!G||G.end||!G.tree)return;if(NET?.role==='guest'){toHost({t:'board',op:'cerrar'});return}
+ const bien=SLOTS.filter(([s])=>G.slots[s]&&carta(G.slots[s]).c===s).length;
+ /* dos intentos: el primero avisa cuántas están bien */
+ if(bien<5&&G.intentos===0){G.intentos=1;G.aviso=`${bien} de 5 en su lugar. Les queda un intento.`;log('El árbol todavía no cierra.');render();contar();return}
+ G.solved=bien===5;G.bien=bien;G.tree={fin:1};log(G.solved?'CASO RESUELTO: llegaron a la causa raíz.':'El caso sigue sin resolver: la causa raíz se escapó.');ganar();G.tree=null;saveProg();render();contar()}
+function boardHtml(final){const ids=Object.keys(G.cards),libres=ids.filter(id=>!Object.values(G.slots).includes(id)),n=CARDS[G.sc].filter(c=>c.c).length;
+ const ficha=(id,en)=>`<div class="ficha ${elegida===id?'on':''}"><button class="ghost" onclick="elegida=elegida==='${id}'?null:'${id}';render()"><b>${carta(id).t}</b></button>${veo(id)?`<p>${texto(id)}</p><button class="mini" onclick="decir([carta('${id}').t+'.',texto('${id}')])">▶ Oír</button>`:`<p class="dim">La tiene ${ROL_A[G.cards[id].por].toLowerCase()}. Pídanle que la lea en voz alta.</p>`}${en?`<button class="mini" onclick="ponerEn('${id}',null)">Quitar</button>`:''}</div>`;
+ return `<div class="veil solid"><div class="sheet tablero"><h2>Árbol de causas</h2><p class="dim">Toquen una evidencia y después el hueco donde va. Hay pistas falsas. ${ids.length} evidencias reunidas; el árbol necesita ${n}.</p>${G.aviso&&final?`<div class="alert">${G.aviso}</div>`:''}
+ <div class="hecho">${HECHO[G.sc]}</div>${SLOTS.map(([s,nom,q])=>`<div class="hueco h${s[0]}" ><small>${nom} · ${q}</small>${G.slots[s]?ficha(G.slots[s],1):`<button class="ghost" ${elegida?'':'disabled'} onclick="ponerEn(elegida,'${s}');elegida=null">＋ Poner aquí</button>`}</div>`).join('')}
+ <h3>Evidencias sueltas</h3>${libres.map(id=>ficha(id)).join('')||'<p class="dim">No queda ninguna suelta.</p>'}
+ ${final?B(G.intentos?'Cerrar el caso (último intento)':'Cerrar el caso','cerrarCaso()',{c:'go'}):B('Volver a la partida','verT=false;render()',{c:'go'})}</div></div>`}
+const ganar=win;win=()=>{if(G.tree)return;G.tree={final:1};verT=false;G.aviso='';log('El peligro cede, pero el caso no está cerrado: falta la causa raíz.')};
+treeHtml=()=>boardHtml(true);
+
+/* --- puntaje, hilo y final --- */
+function puntaje(){const pts=(G.solved?500:0)+(G.bien||0)*60+Object.keys(G.cards).length*20+G.pj.filter(p=>!p.out).length*40+(G.reloj?Math.round(restante()/6e4)*8:0)+(G.flags.saved?80:0)-(G.intentos?60:0);
+ const r=G.end==='lose'?'Aprendiz':pts>=900?'Investigador de raíz':pts>=650?'Investigador senior':pts>=350?'Investigador':'Aprendiz';return{pts:Math.max(0,pts),r}}
+let anotada=0;
+function anota(){if(G.end!=='win'||anotada===G.inicio)return;anotada=G.inicio;const m=Math.round(((G.dur?G.dur*6e4-restante():Date.now()-G.inicio))/6e4);
+ if(manda()&&m>4&&m<180){try{localStorage.setItem('causaraiz.tiempos',JSON.stringify([...tiempos(),m].slice(-10)))}catch(e){}}
+ if(G.solved){try{const h=JSON.parse(localStorage.getItem('causaraiz.hilo'))||{};h[G.sc]=1;localStorage.setItem('causaraiz.hilo',JSON.stringify(h))}catch(e){}}}
+const hiloCompleto=()=>{try{const h=JSON.parse(localStorage.getItem('causaraiz.hilo'))||{};return CASES.every(k=>h[k])}catch(e){return false}};
+const _reto_ov=overlay;overlay=()=>{if(!G.cards)return _reto_ov();
+ if(G.reloj?.pausa&&!G.end)return `<div class="veil solid"><div class="sheet"><h2>⏸ Partida en pausa</h2><p>Quedan ${mmss(restante())}.</p>${manda()?B('Seguir','pausa()',{c:'go'}):'<p class="dim">La reanuda quien creó la sala.</p>'}</div></div>`;
+ if(G.end){anota();const s=puntaje(),d=G.tiempo?DESASTRE[G.sc]:cineData(ending()),img=cineImg(G.tiempo?'lose':ending());
+  return `<div class="cine"><img src="${img}" alt=""><div class="cine-t"><h2 class="${G.end==='win'?'good':'bad'}">${d[0]}</h2><p>${d[1]}</p>${G.end==='win'?`<div class="box verdict"><b>${G.solved?'✅ CASO RESUELTO':'↻ SIGUE SIN RESOLVER'}</b><p>${G.solved?'Llegaron a las causas de gestión por las dos ramas.':`${G.bien||0} de 5 causas en su lugar.`}</p>${G.solved?`<p class="clue">${HILO[G.sc]}</p>${hiloCompleto()?`<p class="clue">${EPILOGO}</p>`:''}`:''}</div>`:''}<div class="box"><b>${s.r} · ${s.pts} puntos</b>${G.pj.some(p=>p.sec)?G.pj.map(p=>`<p>${SECRETS[p.sec][2](p)?'✅':'❌'} <b>${p.n}</b>: ${SECRETS[p.sec][0]}</p>`).join(''):''}</div>${manda()?B('Jugar otra vez','reset()',{c:'go'}):'<p class="dim">El anfitrión puede empezar otra partida.</p>'}</div></div>`}
+ if(verT&&!G.cine.length&&!G.choice&&!G.modal&&!G.pass&&!G.tree)return boardHtml(false);
+ return _reto_ov()};
+
+/* --- pantalla --- */
+const _reto_bag=bagHtml;bagHtml=()=>{let h=_reto_bag();const i=h.indexOf('<div class="box"><h3>📂 Expediente');if(i>=0)h=h.slice(0,i);if(!G.cards)return h;
+ const n=Object.keys(G.cards).length;return h+`<div class="box"><h3>🌳 Árbol de causas</h3><p class="dim">${HECHO[G.sc]} Reúnan evidencias y ordenen las causas.</p>${B(`Abrir el tablero (${n} evidencias)`,'verT=true;render()',{c:'go'})}</div>`};
+function estadoHtml(){const [t,x]=MECA[G.sc];let v='';
+ if(G.sc==='faro')v=pleamar()?'Ahora: <b>pleamar</b>.':'Ahora: <b>bajamar</b>.';
+ if(G.sc==='mina')v=G.pj.map(p=>`${p.n}: <b>${G.aire[p.i]}</b>`).join(' · ');
+ if(G.sc==='hosp')v=G.pj.filter(detecta).map(p=>`<b>${p.n}</b> está contagiado`).join(' · ')||'Sin contagios detectados.';
+ return `<details class="box meca"><summary><b>${t}</b> · ${v}</summary><p class="dim">${x}</p></details>`}
+const _reto_render=render;render=()=>{_reto_render();if(!G||!G.cards)return;const el=document.getElementById('app');if(!el.querySelector)return;
+ const clock=el.querySelector('header .clock');
+ if(clock&&G.reloj)clock.innerHTML=`<b>Tiempo</b> <span id="crono" class="${restante()<3e5?'bad':''}">${mmss(restante())}</span>${manda()&&!G.end?'<button class="mini" onclick="pausa()">⏸</button>':''}<small class="dim">${S().timer} ${G.tide}</small>`;
+ el.querySelector('.goalbox')?.insertAdjacentHTML('afterend',estadoHtml());
+ if(NET&&!G.end)el.querySelectorAll('.tablero button[onclick^="cerrarCaso"]').forEach(b=>{if(!manda()&&!myTurn())b.disabled=true})};
+const _reto_setup=setup;setup=()=>{let h=_reto_setup();const a=h.indexOf('<h2><b class="step">3</b>'),z=h.indexOf('<div class="box">',a);return a<0||z<0?h:h.slice(0,a)+durHtml()+h.slice(z)};
+const _reto_lobby=lobby;lobby=()=>{let h=_reto_lobby();if(NET.role!=='host')return h;const a=h.indexOf('<h2>Dificultad</h2>'),z=h.indexOf('<div class="box">',a);return a<0||z<0?h:h.slice(0,a)+durHtml().replace('<b class="step">3</b>','')+h.slice(z)};
+
+/* --- varios dispositivos --- */
+const _reto_state=state;state=()=>{sincroniza();return _reto_state()};
+const _reto_guest=guestGet;guestGet=m=>{if(m?.t==='s'&&m.G?.reloj)m.G.reloj.at=Date.now();_reto_guest(m)};
+const _reto_host=hostGet;hostGet=(c,m)=>{if(m?.t==='board'){if(!c.token||seatOf(c.token)===undefined||!G||G.end||!G.cards)return;
+  if(m.op==='poner'&&G.cards[m.id]&&(m.s===null||SLOTS.some(x=>x[0]===m.s)))ponerEn(m.id,m.s);else if(m.op==='cerrar'&&G.tree&&may(c.token))cerrarCaso();return}_reto_host(c,m)};
 
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
