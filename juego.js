@@ -3,10 +3,19 @@ let voz=true,cola=[];
 try{voz=localStorage.getItem('puntaceniza.voz')!=='0'}catch(e){}
 const TTS=window.speechSynthesis;
 const vozEs=()=>{const v=TTS.getVoices().filter(x=>/^es([-_]|$)/i.test(x.lang)),score=x=>(/AR|US|419|MX/i.test(x.lang)?2:0)+(/natural|neural|online|google/i.test(x.name)?3:0);return v.sort((a,b)=>score(b)-score(a))[0]};
-function callar(){cola=[];TTS?.cancel()}
-/* lee frase por frase: algunos navegadores cortan los textos largos */
-function decir(textos){if(!TTS)return;TTS.cancel();const v=vozEs();
- for(const t of [].concat(textos))for(const f of String(t).replace(/[✦♥✺★—«»]/g,' ').split(/(?<=[.!?])\s+/)){if(!f.trim())continue;const u=new SpeechSynthesisUtterance(f.trim());u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=.95;u.pitch=.85;TTS.speak(u)}}
+/* voz grabada (Piper «daniela») para la historia; lo que lleva nombres de jugadores usa la voz del equipo */
+let vIdx=null,vTurno=0;const vBin={},vAud=new Audio();
+fetch('voz-idx.json?v=16').then(r=>r.json()).then(j=>vIdx=j).catch(()=>{});
+const norma=t=>String(t).replace(/[✦♥✺★—«»]/g,' ').replace(/\s+/g,' ').trim();
+const vParte=n=>vBin[n]||(vBin[n]=fetch(n+'?v=16').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete vBin[n];throw e}));
+function callar(){cola=[];vTurno++;vAud.pause();TTS?.cancel()}
+const sintetizar=(f,fin)=>{if(!TTS)return fin();const v=vozEs(),u=new SpeechSynthesisUtterance(f);u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=.95;u.pitch=.85;u.onend=u.onerror=fin;TTS.speak(u)};
+/* lee frase por frase */
+function decir(textos){vTurno++;vAud.pause();TTS?.cancel();const yo=vTurno,q=[];
+ for(const t of [].concat(textos))for(const f of norma(t).split(/(?<=[.!?])\s+/))if(f)q.push(f);
+ const sig=()=>{if(yo!==vTurno)return;const f=q.shift();if(f===undefined)return;const r=vIdx&&vIdx[f];if(!r)return sintetizar(f,sig);
+  vParte(r[0]).then(b=>{if(yo!==vTurno)return;URL.revokeObjectURL(vAud.src);vAud.src=URL.createObjectURL(new Blob([b.slice(r[1],r[1]+r[2])],{type:'audio/mpeg'}));vAud.onended=sig;return vAud.play()}).catch(()=>{if(yo===vTurno)sintetizar(f,sig)})};
+ sig()}
 const limpiar=t=>t.replace(/: [^:]*\[[\d ]+\] (no )?lo logra\./,(m,no)=>no?' no lo logra.':' lo logra.').replace(/^— .* —$/,'').replace(/^PISTA: /,'Nueva pista. ').replace(/^Descubren: ([^.]+)\./,'Entran en: $1.');
 function contar(){const c=cola;cola=[];if(voz&&c.length)decir(c.map(limpiar))}
 function narrador(){voz=!voz;try{localStorage.setItem('puntaceniza.voz',voz?'1':'0')}catch(e){}if(!voz)callar();render();if(voz)decir('Narrador activado.')}
@@ -624,8 +633,8 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function legal(){manual('legal.html?v=15','Créditos y aviso legal')}
-function manual(src='manual.html?v=15',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+function legal(){manual('legal.html?v=16','Créditos y aviso legal')}
+function manual(src='manual.html?v=16',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
  d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
@@ -748,7 +757,7 @@ const INTRO=[
  ['La agente de campo',"ART.pj[1]",'Entra primero, y no sale sin los demás.'],
  ['La médica forense',"ART.pj[2]",'Escucha lo que los cuerpos todavía dicen, y mantiene al equipo en pie.'],
  ['El periodista',"ART.pj[3]",'Se mueve sin ser visto y llega adonde nadie lo quiere.'],
- ['La Regresión',"ART.cine.mina.voice||ART.cine.mina.intro",'No pueden viajar al pasado, pero sí recordarlo desde adentro. Lo llaman La Regresión. Lo que la mente aguante, ese es el tiempo que tienen.'],
+ ['La Regresión',"ART.cine.mina.voice||ART.cine.mina.intro",'No pueden viajar al pasado, pero sí recordarlo desde adentro. Lo llaman La Regresión. Lo que la mente aguante, ese es el tiempo que tienen para resolver el caso.'],
  ['Causa Raíz',"ART.cine.faro.good||ART.cover.faro",'Apagar el problema no alcanza. Hay que llegar al origen.']];
 let introI=-1,introT=0;
 const imgOf=e=>{try{return eval(e)||ART.cover.faro}catch(_){return ART.cover.faro}};
