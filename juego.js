@@ -323,7 +323,7 @@ function overlay(){
 function render(){save();const el=document.getElementById('app');
  if(!G){el.className='';el.innerHTML=setup();return}
  el.className='play';const p=P(),[g1,g2]=goalText(),left=G.max-G.tide;
- el.innerHTML=`<header><div class="clock"><b>${S().timer}</b>${bar(G.tide,G.max,'#e8655a')}<span class="${left<4?'bad':''}">quedan ${left}</span></div>${B(voz?'🗣':'🤫','narrador()',{c:'round'})}${B('?','G.help=true;render()',{c:'round'})}</header>
+ el.innerHTML=`<header><div class="clock"><b>${S().timer}</b>${bar(G.tide,G.max,'#e8655a')}<span class="${left<4?'bad':''}">quedan ${left}</span></div>${B(voz?'🗣':'🤫','narrador()',{c:'round'})}${B('📖','manual()',{c:'round'})}${B('?','G.help=true;render()',{c:'round'})}</header>
  <div class="goalbox"><small>Qué hacer ahora</small><b>${g1}</b><span>${g2}</span></div>
  <div class="team">${G.pj.map((q,j)=>`<div class="mate ${j===G.turn?'on':''} ${q.out?'out':''}" style="--c:${COL[q.i]}">${pic(q.i)}<div><b>${q.n}</b><span>♥ ${Math.max(0,q.HP)} · ✺ ${Math.max(0,q.SA)}${q.shock?' · shock':''}</span></div></div>`).join('')}</div>
  <div class="cols"><div class="gm">${mapHtml()}</div><div class="gr">${roomHtml()}</div><div class="gb">${bagHtml()}</div><div class="gl">
@@ -610,10 +610,10 @@ function lobby(){const host=NET.role==='host',mine=myIdx();
  ${host?`<h2>Historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
  <h2>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length||1)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
  <div class="box">${B(secretsOn?'🤫 Objetivos secretos: sí':'Objetivos secretos: no','secretsOn=!secretsOn;render()',{c:'ghost'})}</div>`:''}
- <p class="row">${soundBtn()}${vozBtn()}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
+ <p class="row">${soundBtn()}${vozBtn()}${B('📖 Manual','manual()',{c:'ghost'})}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
  ${host?`<div class="dock">${B(pick.length?`Empezar con ${pick.length} jugador(es) ▸`:'Falta que alguien elija un rol','start()',{c:'go',d:!pick.length})}</div>`:''}`}
 const _setup2=setup;setup=()=>{if(NET)return lobby();
- return `<div class="box netjoin"><h2>Jugar con varios celulares</h2>${netMsg?`<div class="alert">${netMsg}</div>`:''}<div class="row">${B('Crear sala','myName=\'\';hostRoom();scrollTo(0,0)',{c:'go'})}</div><div class="row"><input id="code" maxlength="4" placeholder="Código" value="${joinCode}" oninput="joinCode=this.value.toUpperCase()">${B('Unirme',"joinRoom(joinCode,myName)")}</div><p class="dim small">O sigue abajo para jugar en un solo dispositivo.</p></div>`+_setup2()};
+ return `<div class="box netjoin">${B('📖 Manual del jugador','manual()',{c:'ghost'})}<h2>Jugar con varios celulares</h2>${netMsg?`<div class="alert">${netMsg}</div>`:''}<div class="row">${B('Crear sala','myName=\'\';hostRoom();scrollTo(0,0)',{c:'go'})}</div><div class="row"><input id="code" maxlength="4" placeholder="Código" value="${joinCode}" oninput="joinCode=this.value.toUpperCase()">${B('Unirme',"joinRoom(joinCode,myName)")}</div><p class="dim small">O sigue abajo para jugar en un solo dispositivo.</p></div>`+_setup2()};
 const _keep=keep;keep=(i,v)=>{if(NET?.role==='guest')toHost({t:'foto',data:v});const g=fotos[i];_keep(i,v)};
 
 /* al abrir: enlace de invitación o partida en red anterior */
@@ -622,6 +622,9 @@ function netBoot(){if(typeof Peer==='undefined')return;
  if(q&&!(s?.role==='host'&&s.code===q.toUpperCase())){joinCode=q.toUpperCase().slice(0,4);joinRoom(joinCode,s?.name||'')}
  else if(s?.role==='host'){hostRoom(s.code,s.seats);for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
+
+function manual(){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+ d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="manual.html?v=11" title="Manual del jugador"></iframe>';document.body.appendChild(d)}
 
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
