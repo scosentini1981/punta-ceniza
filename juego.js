@@ -606,14 +606,14 @@ function lobby(){const host=NET.role==='host',mine=myIdx();
  ${netMsg?`<div class="alert">${netMsg}</div>`:''}
  ${host?`<p class="row">${B('Compartir enlace','share()',{c:'go'})}</p><p class="dim small">${invite()}</p>`:''}
  <label for="me">Tu nombre</label><input id="me" maxlength="16" value="${clean(myName||NET.name||'')}" oninput="myName=this.value" onchange="myIdx()!==undefined&&claim(myIdx())" placeholder="Escribe tu nombre y elige un rol">
- ${PJ.map((p,i)=>{const s=NET.seats[i],me=mine===i;return `<div class="role ${s?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${s?(me?'Eres tú: ':'Elegido por ')+(s.name||'alguien'):p.x}</small></span><em>${me?'✓':s?'●':'+'}</em>`,`claim(${i})`,{c:'pickrole',d:!!s&&!me})}${me?`<div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label></div><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
+ ${PJ.map((p,i)=>{const s=NET.seats[i],me=mine===i;return `<div class="role ${s?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${s?(me?'Eres tú: ':'Elegido por ')+(s.name||'alguien'):p.x}</small></span><em>${me?'✓':s?'●':'+'}</em>`,`claim(${i})`,{c:'pickrole',d:!!s&&!me})}${me?`<div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label></div><small>Tu foto la verán los jugadores de la sala.</small><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
  ${host?`<h2>Historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
  <h2>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length||1)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
  <div class="box">${B(secretsOn?'🤫 Objetivos secretos: sí':'Objetivos secretos: no','secretsOn=!secretsOn;render()',{c:'ghost'})}</div>`:''}
- <p class="row">${soundBtn()}${vozBtn()}${B('📖 Manual','manual()',{c:'ghost'})}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
+ <p class="row">${soundBtn()}${vozBtn()}${B('📖 Manual','manual()',{c:'ghost'})}${B('⚖️ Legal','legal()',{c:'ghost'})}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
  ${host?`<div class="dock">${B(pick.length?`Empezar con ${pick.length} jugador(es) ▸`:'Falta que alguien elija un rol','start()',{c:'go',d:!pick.length})}</div>`:''}`}
 const _setup2=setup;setup=()=>{if(NET)return lobby();
- return `<div class="box netjoin">${B('📖 Manual del jugador','manual()',{c:'ghost'})}<h2>Jugar con varios celulares</h2>${netMsg?`<div class="alert">${netMsg}</div>`:''}<div class="row">${B('Crear sala','myName=\'\';hostRoom();scrollTo(0,0)',{c:'go'})}</div><div class="row"><input id="code" maxlength="4" placeholder="Código" value="${joinCode}" oninput="joinCode=this.value.toUpperCase()">${B('Unirme',"joinRoom(joinCode,myName)")}</div><p class="dim small">O sigue abajo para jugar en un solo dispositivo.</p></div>`+_setup2()};
+ return `<div class="box netjoin">${B('📖 Manual del jugador','manual()',{c:'ghost'})}${B('⚖️ Créditos y aviso legal','legal()',{c:'ghost'})}<h2>Jugar con varios celulares</h2>${netMsg?`<div class="alert">${netMsg}</div>`:''}<div class="row">${B('Crear sala','myName=\'\';hostRoom();scrollTo(0,0)',{c:'go'})}</div><div class="row"><input id="code" maxlength="4" placeholder="Código" value="${joinCode}" oninput="joinCode=this.value.toUpperCase()">${B('Unirme',"joinRoom(joinCode,myName)")}</div><p class="dim small">O sigue abajo para jugar en un solo dispositivo.</p></div>`+_setup2()};
 const _keep=keep;keep=(i,v)=>{if(NET?.role==='guest')toHost({t:'foto',data:v});const g=fotos[i];_keep(i,v)};
 
 /* al abrir: enlace de invitación o partida en red anterior */
@@ -623,8 +623,9 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function manual(){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
- d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="manual.html?v=12" title="Manual del jugador"></iframe>';document.body.appendChild(d)}
+function legal(){manual('legal.html?v=13','Créditos y aviso legal')}
+function manual(src='manual.html?v=13',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+ d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
 const QUICK=['¡Ayuda!','Voy para allá','Espérenme','Listo'];
