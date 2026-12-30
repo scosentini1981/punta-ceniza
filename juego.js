@@ -16,23 +16,23 @@ const oirIntro=()=>decir([S().t+'.',S().intro]);
 const KEY='puntaceniza.v3';
 const IMG={};
 const PJ=[
-{r:'Cartógrafa',hp:6,sa:6,F:2,A:4,T:3,S:3,x:'Suma 1 dado en pruebas de Agudeza.'},
-{r:'Buzo',hp:8,sa:5,F:4,A:2,T:3,S:2,x:'Sus golpes hacen 1 de daño extra.'},
-{r:'Enfermera',hp:6,sa:7,F:2,A:3,T:4,S:2,x:'Puede curar 2 de salud a quien esté con ella.'},
-{r:'Radiotelegrafista',hp:6,sa:6,F:2,A:3,T:3,S:4,x:'Suma 1 dado en pruebas de Sigilo.'}];
+{r:'Informático',why:'Ve el patrón que otros pasan por alto.',hp:6,sa:6,F:2,A:5,T:2,S:3,x:'Ve patrones: si falla el cofre no pierde calma.'},
+{r:'Agente de campo',why:'Entra primero y saca al resto.',hp:8,sa:5,F:5,A:2,T:3,S:2,x:'Sus golpes hacen 1 de daño extra.'},
+{r:'Médica forense',why:'Lee los cuerpos y sostiene al equipo.',hp:6,sa:7,F:2,A:3,T:5,S:2,x:'Puede curar 2 de salud a quien esté con ella.'},
+{r:'Periodista',why:'Llega a donde nadie la quiere.',hp:6,sa:6,F:2,A:3,T:2,S:5,x:'Olfato: empieza con 1 corazonada extra.'}];
 const ATT={F:'Fuerza',A:'Agudeza',T:'Temple',S:'Sigilo'};
 const DIF={f:{n:'Tranquila',max:12},m:{n:'Normal',max:10},d:{n:'Brava',max:8}};
 /* plano fijo: posición en la grilla de 4x4 */
 const POS={S:13,K:12,W:9,B:14,R:10,C:11,D:6,G:7,V:5,M:4,X:1,O:8,E:2,Z:3};
 const DOORS=[['S','K'],['S','W'],['S','B'],['B','R','llave'],['R','C'],['R','D'],['C','G'],['D','V','luz'],['V','M'],['V','X'],['M','O'],['X','E','fin'],['E','Z']];
 const SC={
-faro:{t:'La marea de Punta Ceniza',timer:'Marea',intro:'Invierno de 1953. La hostería del faro dejó de contestar la radio. Ustedes desembarcan de noche y la barca se va.',
+faro:{t:'La marea de Punta Ceniza',timer:'Marea',intro:'Expediente sin resolver. Invierno de 1953. La hostería del faro dejó de contestar la radio. El equipo desembarca de noche y la lancha se va.',
  goal:'encender el final: apagar la lámpara del faro',win:'La luz se apaga. La marea retrocede. Sobrevivieron.',lose:'El agua cubre Punta Ceniza.',finalKey:'la llave del faro',
  rooms:{S:['Vestíbulo','Abrigos empapados cuelgan de un perchero. Nadie contesta.'],K:['Cocina','La olla sigue tibia en el fogón.'],W:['Taller','Herramientas ordenadas y una silla volcada.'],B:['Biblioteca','Libros de navegación abiertos sobre la mesa. Al fondo, una puerta cerrada con llave.'],R:['Sala de radio','El equipo está mudo: le falta el fusible.'],C:['Capilla','Velas consumidas frente a una virgen de los navegantes.'],D:['Despensa','Barriles, latas y una trampilla negra que baja al sótano.'],G:['Galería','Los ventanales tiemblan con cada ola.'],V:['Sótano','El agua llega a los tobillos.'],M:['Sala de mapas','Cartas náuticas marcadas con círculos sobre el faro.'],X:['Cisterna','El agua tapa algo grabado en el fondo.'],O:['Oficina','El escritorio del farero y un cofre con diales.'],E:['Escalera caracol','Cien escalones de hierro que suben a la lámpara.'],Z:['Lámpara del faro','La lente gira sola. Su luz llama a algo en el mar.']},
  sym:['⚓','☾','✶','♆','☠'],riddle:['lo que deja quieto a un barco','quien manda sobre las mareas','lo que guiaba a los marinos antes de los faros','el arma de tres puntas del rey del mar','lo único que queda de un ahogado'],
  lore:['«La marca {n} es {r}», anotó el farero en el margen de una bitácora.','Por los parlantes, una voz cansada repite: «La marca {n}: {r}».','El agua baja y en la piedra se lee: «La marca {n} es {r}».','En el reverso de una estampita: «La marca {n}: {r}».'],
  mon:{a:'Ahogado',s:'Cría de sal',g:'El Farero',p:'Pregonero'}},
-mina:{t:'El hondo de Cerro Mudo',timer:'Derrumbe',intro:'Otoño de 1961, puna de Jujuy. La mina cerró hace años, pero de noche vuelve a sonar la sirena. La entrada se derrumba detrás de ustedes.',
+mina:{t:'El hondo de Cerro Mudo',timer:'Derrumbe',intro:'Expediente sin resolver. Puna de Jujuy, 1961. La mina cerró hace años, pero de noche vuelve a sonar la sirena. La entrada se derrumba detrás del equipo.',
  goal:'inundar la veta',win:'El agua inunda la veta. La sirena calla. Sobrevivieron.',lose:'El cerro se cierra sobre ustedes.',finalKey:'la palanca de las válvulas',
  rooms:{S:['Bocamina','La salida quedó tapada por la roca.'],K:['Comedor','Platos servidos, cubiertos de polvo.'],W:['Fragua','Las brasas todavía brillan.'],B:['Archivo','Planillas de turnos firmadas por muertos. Al fondo, una reja con candado.'],R:['Sala de control','El tablero está muerto: le falta el fusible.'],C:['Capilla','Velas y ofrendas para pedir permiso al cerro.'],D:['Polvorín','Cajones vacíos y un pique negro que baja.'],G:['Galería','Los puntales crujen sobre los rieles.'],V:['Socavón','La oscuridad parece respirar.'],M:['Vestuario','Cascos colgados. Uno todavía se balancea.'],X:['Galería inundada','El agua tapa algo grabado en la pared.'],O:['Oficina del capataz','Un escritorio y un cofre con diales.'],E:['Montacargas','La jaula cuelga sobre el pozo.'],Z:['Pozo maestro','Grandes válvulas sobre la veta que late.']},
  sym:['⛏','☀','☾','✚','☠'],riddle:['la herramienta que abre la piedra','lo que nunca llega al fondo de la mina','la que sale cuando el sol se va','lo que pide el herido','lo que queda del que no volvió'],
@@ -86,7 +86,7 @@ function acts(room){const t=TXT[G.sc],n=G.pj.length,c=cfg(n),p=P(),L=[];
 /* dados: éxito con 5 o 6 */
 function roll(n){return Array.from({length:Math.max(1,n)},()=>1+rnd(6))}
 const hits=d=>d.filter(x=>x>4).length;
-let dice=(p,att)=>p[att]+(att==='A'&&p.i===0?1:0)+(att==='S'&&p.i===3?1:0);
+let dice=(p,att)=>p[att];
 function test(att,then){const p=P(),d=roll(dice(p,att));sfx('dice');
  if(!hits(d)&&p.hunch>0){G.modal={d,then};return}
  resolve(d,then)}
@@ -121,10 +121,10 @@ function enter(k){const p=P();G.seen[k]=1;log(`Descubren: ${rn(k)}. ${S().rooms[
  horror(p)}
 
 function start(){const n=pick.length,sc=scn;
- G={v:3,flood:{},cine:[],seenCine:{},flags:{},used:{},ev:{},sc,max:DIF[dif].max+extra(n),tide:0,turn:0,acts:n===1?4:3,inv:[],done:{},seen:{S:1},open:{},seals:{},clues:[],keyAt:rnd(2)?'K':'W',
+ G={v:4,flood:{},cine:[],seenCine:{},flags:{},used:{},ev:{},sc,max:DIF[dif].max+extra(n),tide:0,turn:0,acts:n===1?4:3,inv:[],done:{},seen:{S:1},open:{},seals:{},clues:[],keyAt:rnd(2)?'K':'W',
   code:Array.from({length:cfg(n).code},()=>rnd(5)),guess:Array(cfg(n).code).fill(0),mons:[],mid:1,log:[],help:true,
-  pj:pick.map(i=>({...PJ[i],i,n:clean(jug[i])||PJ[i].r,HP:PJ[i].hp,SA:PJ[i].sa,pos:'S',hunch:2,out:false,shock:false,seenM:[]}))};
- const w=n>3?4:3,L=Array(w*w).fill(0);if(sc==='faro'){do{for(let i=0;i<3;i++)toggle(L,rnd(w*w))}while(!L.some(x=>x));G.lens=L}
+  pj:pick.map(i=>({...PJ[i],i,n:clean(jug[i])||PJ[i].r,HP:PJ[i].hp,SA:PJ[i].sa,pos:'S',hunch:i===3?3:2,out:false,shock:false,seenM:[]}))};
+ const w=n>3?4:3,L=Array(w*w).fill(0);if(sc!=='mina'){do{for(let i=0;i<3;i++)toggle(L,rnd(w*w))}while(!L.some(x=>x));G.lens=L}
  else{const k=n>2?4:3,V=Array(k).fill(0);do{V.fill(0);for(let i=0;i<k;i++)for(let t=rnd(3);t;t--){const j=(i+1)%k;V[i]=(V[i]+3)%4;V[j]=(V[j]+3)%4}}while(!V.some(x=>x));G.valves=V}
  log(SC[sc].intro);ambience();render();contar();window.scrollTo?.(0,0)}
 function toggle(L,i){const w=Math.sqrt(L.length),x=i%w;[i,i-w,i+w,x?i-1:-1,x<w-1?i+1:-1].forEach(j=>{if(j>=0&&j<L.length)L[j]^=1})}
@@ -147,7 +147,7 @@ function act(k,v){
  else if(k==='heal'){const t=G.pj[v];if(p.i!==2||t.pos!==p.pos||t.HP>=t.hp)return;G.acts--;t.HP=Math.min(t.hp,t.HP+2);log(`${p.n} cura a ${t.n}.`)}
  else if(k==='chest'){if(p.pos!=='O'||has('final')||foes().length)return;G.acts--;const ex=G.guess.filter((x,i)=>x===G.code[i]).length;
   if(ex===G.code.length){give('final');log('El cofre se abre: tienen '+S().finalKey+'. ¡Algo despierta!');spawn('g','E')}
-  else{G.msg=`El cofre no cede: ${ex} de ${G.code.length} símbolos en su lugar. Pierdes 1 de calma.`;log(G.msg);hurt(p,0,1)}}
+  else{G.msg=`El cofre no cede: ${ex} de ${G.code.length} símbolos en su lugar. ${p.i===0?'':' Pierdes 1 de calma.'}`;log(G.msg);if(p.i!==0)hurt(p,0,1)}}
  else if(k==='lens'){if(p.pos!=='Z'||foes().length)return;G.acts--;sfx('tick');toggle(G.lens,v);if(!G.lens.some(x=>x))win()}
  else if(k==='valve'){if(p.pos!=='Z'||foes().length)return;G.acts--;sfx('tick');turnValve(G.valves,v);if(!G.valves.some(x=>x))win()}
  after()}
@@ -273,8 +273,8 @@ function goalText(){const p=P(),n=G.code.length,got=G.clues.filter(Boolean).leng
  if(!sealsOk())return['Activen los sellos ✦',`Faltan: ${cfg(G.pj.length).seals.filter(k=>G.seals[k]===undefined).map(k=>G.seen[k]?rn(k):'una sala sin explorar').join(', ')}.`];
  return[`Lleguen a: ${rn('Z')}`,p.pos==='Z'?'Resuelvan el mecanismo.':'El camino final ya se puede abrir.']}
 
-function setup(){return `<div class="hero">${scene(scn)}<div class="title"><h1>${S().t}</h1><p>${S().intro}</p></div></div>
- <h2><b class="step">1</b>Elijan la historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
+function setup(){return `
+ <h2><b class="step">1</b>Elijan el caso</h2>${caseList()}
  <h2><b class="step">2</b>Elijan su rol</h2><div class="two">${B('<b>🧍 Un jugador</b>','setSolo(true)',{c:'dif '+(solo?'on':'')})}${B('<b>👥 Grupo (2 a 4)</b>','setSolo(false)',{c:'dif '+(solo?'':'on')})}</div><div class="dim">${solo?'Juegas tú solo: elige un personaje.':'De 2 a 4 jugadores, pasándose este dispositivo.'}</div>${PJ.map((p,i)=>{const on=pick.includes(i);return `<div class="role ${on?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${p.x}</small></span><em>${on?'✓':'+'}</em>`,`tog(${i})`,{c:'pickrole'})}
  <div class="stats">${[['Salud',p.hp],['Calma',p.sa],['Fuerza',p.F],['Agudeza',p.A],['Temple',p.T],['Sigilo',p.S]].map(([n,v])=>`<span>${n}<b>${v}</b></span>`).join('')}</div>${on?`<label for="n${i}">Nombre del jugador</label><input id="n${i}" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre" value="${clean(jug[i])}" oninput="setName(${i},this.value)"><div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label>${fotos[i]?B('Quitar foto',`keep(${i},'')`):''}</div><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
  <h2><b class="step">3</b>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
@@ -299,7 +299,7 @@ function roomHtml(){const p=P(),k=p.pos,f=foes(),can=G.acts>0&&!f.length,list=ac
  h+=list.map(a=>{const miss=a.need&&!has(a.need[0]);return card(a.label,[a.test?`Prueba de ${ATT[a.test]}: ${dice(p,a.test)} dados`:'Sin tirada',a.hint].filter(Boolean).join(' · '),`act('do','${a.id}')`,miss||!!a.block,miss?`Necesitas ${a.need[1]}`:a.block)}).join('');
  if(k==='O'&&!has('final'))h+=`<div class="puz"><h3>Cofre con ${G.code.length} diales</h3><div class="dim">Cada pista describe un símbolo. Toca cada dial hasta formar la clave.</div><div class="dials">${G.guess.map((g,i)=>B(`<small>${i+1}</small>${S().sym[g]}`,`dial(${i})`,{c:'sym'})).join('')}</div>${B('Abrir el cofre · 1 acción',"act('chest')",{c:'go',d:!can})}</div>`;
  if(k==='Z'){const V=G.sc==='mina';if(V)h+=`<div class="puz"><h3>Válvulas</h3><div class="dim">Dejen todas en 0. Cada giro suma 1 a esa válvula y a la siguiente.</div><div class="dials">${G.valves.map((x,i)=>B(`${ic('valve','ico spin'+x)}<b>${x}</b>`,`act('valve',${i})`,{c:'valve '+(x?'':'on'),d:!can})).join('')}</div></div>`;
-  else{const w=Math.sqrt(G.lens.length);h+=`<div class="puz"><h3>Lentes del faro</h3><div class="dim">Apaguen todas. Cada toque cambia esa lente y sus vecinas.</div><div class="lens" style="grid-template-columns:repeat(${w},1fr);max-width:${w*66}px">${G.lens.map((x,i)=>B('',`act('lens',${i})`,{c:x?'lit':'off',d:!can})).join('')}</div></div>`}}
+  else{const w=Math.sqrt(G.lens.length);h+=`<div class="puz"><h3>${G.sc==='hosp'?'Lámparas ultravioletas':'Lentes del faro'}</h3><div class="dim">Apaguen todas. Cada toque cambia esa luz y sus vecinas.</div><div class="lens" style="grid-template-columns:repeat(${w},1fr);max-width:${w*66}px">${G.lens.map((x,i)=>B('',`act('lens',${i})`,{c:x?'lit':'off',d:!can})).join('')}</div></div>`}}
  return `<section class="room box">${roomArt(k,'banner')}<h2>${rn(k)} ${B('▶ Oír','oirSala()',{c:'mini'})}</h2><p class="dim">${S().rooms[k][1]}</p>
  ${G.msg?`<div class="msg">${G.msg}</div>`:''}
  ${G.last?`<div class="roll"><div class="dice">${G.last.d.map(die).join('')}</div><div><b class="${G.last.ok?'good':'bad'}">${G.last.ok?'¡Lo lograste!':'No salió. Puedes reintentar.'}</b><div class="dim">${G.last.label}</div></div></div>`:''}
@@ -334,11 +334,11 @@ if(solo)pick=[0];
 function setSolo(v){solo=v;try{localStorage.setItem('puntaceniza.solo',v?'1':'')}catch(e){}pick=v?[pick[0]??0]:[0,1];render()}
 function tog(i){if(solo){pick=[i];return render()}pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];render()}
 function reset(){callar();stopAmb();G=null;try{localStorage.removeItem(KEY)}catch(e){}render()}
-function boot(d){setTimeout(netBoot,0);G=d&&d.G||null;if(!G)try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(G&&G.v!==3)G=null;render()}
+function boot(d){setTimeout(netBoot,0);G=d&&d.G||null;if(!G)try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(G&&G.v!==4)G=null;render()}
 /* ===== paquete épico: cazador, marea, decisiones, poderes, secretos, acertijos, escenas ===== */
 const EP={
-faro:{hunter:'El Farero',flood:'La marea sube',room:'quedó bajo el agua',hit:'El Farero se tambalea en la oscuridad.',
- cine:{intro:['La marea de Punta Ceniza','Invierno de 1953. La hostería del faro lleva tres noches sin contestar la radio. Ustedes desembarcan bajo la tormenta, y la barca se va sin esperarlos. Arriba, la lámpara gira sola. Nadie la encendió.'],
+faro:{hunter:'El Farero',flood:'La marea sube',room:'quedó bajo el agua',against:'el agua',state:'inundada',hit:'El Farero se tambalea en la oscuridad.',
+ cine:{intro:['La marea de Punta Ceniza','La hostería del faro lleva tres noches sin contestar la radio. El equipo desembarca bajo la tormenta, y la lancha se va sin esperar. Arriba, la lámpara gira sola. Nadie la encendió.'],
   hunter:['El Farero despierta','Pasos de botas mojadas. Un farol se balancea al fondo del pasillo. No se puede matar lo que ya se ahogó. Escóndanse, atúrdanlo, o corran.'],
   flood:['La marea sube','El mar entra por las rendijas. Las salas inundadas cuestan más de cruzar y de revisar. Cada ronda tienen menos casa.'],
   good:['Amanecer en Punta Ceniza','La lámpara se apaga y el mar se aquieta. En la barca vuelven ustedes, y Nélida, la hija del farero. Ella mira el faro y por primera vez no llora. Lo lograron todos juntos.'],
@@ -348,8 +348,8 @@ faro:{hunter:'El Farero',flood:'La marea sube',room:'quedó bajo el agua',hit:'E
   voice:['La voz sobre las olas','La ventana se abre sola. Sobre el mar, una figura pálida dice tu nombre con la voz de alguien que perdiste.',['Responderle','Taparse los oídos']],
   diary:['El diario del farero','Sobre la mesa, junto a la estufa, está el diario del farero. Las últimas páginas fueron escritas con mano temblorosa.',['Leerlo hasta el final','Quemarlo en la estufa']],
   idol:['El ídolo verde','Bajo el agua brilla un pequeño ídolo de piedra. Al mirarlo sienten que la suerte está de su lado. Demasiado de su lado.',['Llevárselo','Dejarlo en el agua']]},saved:'Nélida'},
-mina:{hunter:'La Veta Madre',flood:'El cerro cede',room:'quedó bajo los escombros',hit:'El coloso se detiene, agrietado.',
- cine:{intro:['El hondo de Cerro Mudo','Otoño de 1961, puna de Jujuy. La mina cerró hace once años, pero anoche volvió a sonar la sirena. Entran a buscar respuestas, y detrás de ustedes el cerro cierra la boca.'],
+mina:{hunter:'La Veta Madre',flood:'El cerro cede',room:'quedó bajo los escombros',against:'los escombros',state:'derrumbada',hit:'El coloso se detiene, agrietado.',
+ cine:{intro:['El hondo de Cerro Mudo','Puna de Jujuy. La mina cerró hace once años, pero anoche volvió a sonar la sirena. Entran a buscar respuestas, y detrás de ustedes el cerro cierra la boca.'],
   hunter:['La Veta Madre despierta','La roca se mueve. Vetas de luz recorren un cuerpo tan alto como la galería. No hay pico que alcance. Escóndanse, atúrdanlo, o corran.'],
   flood:['El cerro cede','Crujen los puntales. Las salas derrumbadas cuestan más de cruzar y de revisar. Cada ronda tienen menos mina.'],
   good:['Sale el sol en la puna','El agua apaga la veta y la sirena calla para siempre. Salen con las manos lastimadas, y con ustedes don Ramón, el sereno, que hace once años que no veía amanecer.'],
@@ -365,7 +365,7 @@ const SECRETS={idol:['La codicia','Debes salir con el ídolo. Que no sospechen p
  kit:['El orgulloso','No uses ningún botiquín en toda la partida.',p=>!p.usedKit],
  stun:['El cazador','Aturde tú al menos una vez a la criatura que no muere.',p=>p.stunner],
  calm:['La cabeza fría','Termina la partida en pie y con 3 de calma o más.',p=>!p.out&&p.SA>=3]};
-const POW=[['Atajo','Revela el plano completo.'],['Aguantar','No recibes daño hasta tu próximo turno.'],['Aliento','Todos en tu sala recuperan 3 de calma y salen del shock.'],['Señal','Aturde a la criatura desde cualquier sala por 3 rondas.']];
+const POW=[['Acceso','Entra al sistema y revela el plano completo.'],['Aguantar','No recibes daño hasta tu próximo turno.'],['Aliento','Todos en tu sala recuperan 3 de calma y salen del shock.'],['Destello','Aturde a la criatura desde cualquier sala por 3 rondas.']];
 const MORSE={A:'.-',C:'-.-.',E:'.',L:'.-..',M:'--',O:'---',R:'.-.',S:'...',U:'..-',Z:'--..'};
 const WORDS=['SOL','MAR','SAL','LUZ','ECO','SOS','ROCA','CAL'];
 let secretsOn=true;
@@ -412,7 +412,7 @@ const _house=house;house=()=>{
  G.pj.forEach(p=>p.hidden=0);
  const step=Math.max(2,Math.round(G.max/6));
  if(G.tide%step===0){const k=G.order.find(k=>!G.flood[k]);if(k){G.flood[k]=1;sfx('spawn');log(`${E_().flood}: ${G.seen[k]?rn(k):'una sala sin explorar'} ${E_().room}.`);cineAdd('flood')}}
- G.pj.filter(p=>!p.out&&G.flood[p.pos]).forEach(p=>{if(!hits(roll(p.F))){log(`${p.n} lucha contra ${G.sc==='faro'?'el agua':'los escombros'} y pierde 1 de salud.`);hurt(p,1,0)}});
+ G.pj.filter(p=>!p.out&&G.flood[p.pos]).forEach(p=>{if(!hits(roll(p.F))){log(`${p.n} lucha contra ${E_().against} y pierde 1 de salud.`);hurt(p,1,0)}});
  check()};
 
 const _start=start;start=()=>{_start();
@@ -430,10 +430,10 @@ function choose(o){const ev=G.choice,p=P();G.choice=null;const all=G.pj.filter(q
  else{if(o===0){G.flags.idol=1;all.forEach(q=>q.hunch+=2);log('Se llevan el ídolo. Todos ganan 2 corazonadas. Algo lo nota.');wake(true)}else{p.SA=Math.min(p.sa,p.SA+1);log('El ídolo se queda donde estaba.')}}
  after()}
 function power(){const p=P(),i=p.i;if(G.used[i])return;
- if(i===0){G.mapped=true;log(`${p.n} dibuja de memoria el plano completo.`)}
+ if(i===0){G.mapped=true;log(`${p.n} consigue el plano completo.`)}
  else if(i===1){p.shield=G.tide+1;log(`${p.n} planta los pies: nada lo mueve esta ronda.`)}
  else if(i===2){G.pj.filter(q=>!q.out&&q.pos===p.pos).forEach(q=>{q.SA=Math.min(q.sa,q.SA+3);q.shock=false});log(`${p.n} devuelve el aliento al grupo.`)}
- else{const h=hunter();if(!h)return;h.stun=3;p.stunner=true;log('Una señal de radio chilla en la oscuridad. '+E_().hit)}
+ else{const h=hunter();if(!h)return;h.stun=3;p.stunner=true;log('Una ráfaga de flashes rompe la oscuridad. '+E_().hit)}
  G.used[i]=1;sfx('win');after()}
 function hide(){if(G.acts<1||G.cine.length||G.choice)return;G.acts--;test('S',{k:'hide',label:'Esconderse (Sigilo)'});after()}
 function beep(){const u=.11;let t=0;for(const c of G.morse.w){for(const s of MORSE[c]){const d=s==='.'?u:u*3;tone(620,d,'sine',.25,t);t+=d+u}t+=u*3}}
@@ -452,7 +452,7 @@ const cineImg=k=>(ART.cine&&ART.cine[G.sc][k==='win'?'good':k])||ART.cover[G.sc]
 /* extras de la sala */
 const _roomHtml=roomHtml;roomHtml=()=>{const p=P(),h=hunter();let x='';
  if(h&&near(p.pos,h.pos))x+=h.stun>0?`<div class="alert ok">${E_().hunter} está aturdido: ${h.stun} ronda(s).</div>`:`<div class="alert">${p.pos===h.pos?`${E_().hunter} está aquí.`:`${E_().hunter} está en la sala de al lado.`}${p.hidden>G.tide?' Estás escondido.':B('Esconderse · 1 acción','hide()',{c:'mini',d:G.acts<1})}</div>`;
- if(G.flood[p.pos])x+=`<div class="alert water">Sala ${G.sc==='faro'?'inundada':'derrumbada'}: -1 dado y peligro al terminar la ronda.</div>`;
+ if(G.flood[p.pos])x+=`<div class="alert water">Sala ${E_().state}: -1 dado y peligro al terminar la ronda.</div>`;
  if(p.pos==='R'&&G.morse)x+=`<div class="puz"><h3>Mensaje en morse</h3><p class="dim">Escuchen y elijan la palabra.</p>${B('▶ Escuchar señal','beep()')}<p class="morse">${[...G.morse.w].map(c=>MORSE[c].replace(/\./g,'•').replace(/-/g,'▬')).join(' &nbsp; ')}</p><p class="dim small">${Object.entries(MORSE).map(([c,m])=>`${c} ${m.replace(/\./g,'•').replace(/-/g,'▬')}`).join(' · ')}</p><div class="three">${G.morse.opts.map(w=>B(w,`morse('${w}')`,{c:'go',d:G.acts<1})).join('')}</div></div>`;
  if(p.pos==='X'&&G.photo)x+=`<div class="puz"><h3>La foto rota</h3><p class="dim">Toquen dos pedazos para cambiarlos de lugar.</p><div class="photo9">${G.photo.map((v,i)=>`<button class="${G.sel===i?'sel':''}" onclick="piece(${i})" style="background-image:url(${ART.cover[G.sc]});background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"></button>`).join('')}</div></div>`;
  const pw=POW[p.i],off=!!G.used[p.i]||(p.i===3&&!h);
@@ -518,7 +518,7 @@ function takeSeat(t,i,name){const cur=seatOf(t);
  if(cur===i){NET.seats[i].name=clean(name);jug[i]=clean(name)}else{NET.seats[i]={token:t,name:clean(name)};if(!pick.includes(i))pick.push(i);jug[i]=clean(name)}saveNet()}
 /* quién puede mandar la jugada: el dueño del personaje en turno; si no está, el anfitrión */
 function may(t){const i=P().i,s=NET.seats[i];return s&&online(s.token)?s.token===t:t===netId}
-const TURN=['act','reroll','accept','choose','power','hide','morse','piece','dial'];
+const TURN=['act','reroll','accept','choose','power','hide','morse','piece','dial','cause'];
 function hostRun(t,fn,a){if(!G||!TURN.includes(fn)||!may(t))return;
  G.cine=[];G.report=null;
  const num=v=>Number.isInteger(v)&&v>=0&&v<64;
@@ -526,6 +526,7 @@ function hostRun(t,fn,a){if(!G||!TURN.includes(fn)||!may(t))return;
  else if(fn==='reroll'){if(G.modal&&P().hunch>0){W.reroll()}}
  else if(fn==='accept'){if(G.modal)W.accept()}
  else if(fn==='choose'){if(G.choice&&(a[0]===0||a[0]===1))W.choose(a[0])}
+ else if(fn==='cause'){if(G.tree&&!G.end&&[0,1,2].includes(a[0]))W.cause(a[0])}
  else if(fn==='power')W.power();else if(fn==='hide')W.hide();
  else if(fn==='morse'){if(G.morse&&P().pos==='R'&&G.morse.opts.includes(a[0])&&!foes().length)W.morse(a[0])}
  else if(fn==='piece'){if(G.photo&&P().pos==='X'&&num(a[0])&&a[0]<9)W.piece(a[0])}
@@ -600,14 +601,14 @@ function decorate(){const el=document.getElementById('app'),mine=!G||myTurn();do
 
 /* sala de espera */
 const invite=()=>location.href.split('#')[0].split('?')[0]+'?sala='+NET.code;
-function share(){const u=invite();if(navigator.share)navigator.share({title:'Punta Ceniza',text:'Entra a mi partida. Código '+NET.code,url:u}).catch(()=>{});else navigator.clipboard?.writeText(u).then(()=>{netMsg='Enlace copiado.';render()})}
+function share(){const u=invite();if(navigator.share)navigator.share({title:'Causa Raíz',text:'Entra a mi partida. Código '+NET.code,url:u}).catch(()=>{});else navigator.clipboard?.writeText(u).then(()=>{netMsg='Enlace copiado.';render()})}
 function lobby(){const host=NET.role==='host',mine=myIdx();
  return `<div class="hero">${scene(scn)}<div class="title"><h1>Sala ${NET.code}</h1><p>${S().t}. ${host?'Comparte el código y espera a que elijan su personaje.':'Elige tu personaje y espera al anfitrión.'}</p></div></div>
  ${netMsg?`<div class="alert">${netMsg}</div>`:''}
  ${host?`<p class="row">${B('Compartir enlace','share()',{c:'go'})}</p><p class="dim small">${invite()}</p>`:''}
  <label for="me">Tu nombre</label><input id="me" maxlength="16" value="${clean(myName||NET.name||'')}" oninput="myName=this.value" onchange="myIdx()!==undefined&&claim(myIdx())" placeholder="Escribe tu nombre y elige un rol">
  ${PJ.map((p,i)=>{const s=NET.seats[i],me=mine===i;return `<div class="role ${s?'on':''}" style="--c:${COL[i]}">${B(`${pic(i)}<span><b>${p.r}</b><small>${s?(me?'Eres tú: ':'Elegido por ')+(s.name||'alguien'):p.x}</small></span><em>${me?'✓':s?'●':'+'}</em>`,`claim(${i})`,{c:'pickrole',d:!!s&&!me})}${me?`<div class="row photo"><label class="file">📷 Cámara<input type="file" accept="image/*" capture="user" onchange="upload(${i},this)"></label><label class="file">🖼️ Galería<input type="file" accept="image/*" onchange="upload(${i},this)"></label></div><small>Tu foto la verán los jugadores de la sala.</small><div class="bad" id="e${i}"></div>`:''}</div>`}).join('')}
- ${host?`<h2>Historia</h2><div class="two">${Object.entries(SC).map(([k,v])=>B(`${scene(k)}<span>${v.t}</span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':'')})).join('')}</div>
+ ${host?`<h2>Caso</h2>${caseList()}
  <h2>Dificultad</h2><div class="three">${Object.entries(DIF).map(([k,v])=>B(`<b>${v.n}</b><small>${v.max+extra(pick.length||1)} rondas</small>`,`dif='${k}';render()`,{c:'dif '+(dif===k?'on':'')})).join('')}</div>
  <div class="box">${B(secretsOn?'🤫 Objetivos secretos: sí':'Objetivos secretos: no','secretsOn=!secretsOn;render()',{c:'ghost'})}</div>`:''}
  <p class="row">${soundBtn()}${vozBtn()}${B('📖 Manual','manual()',{c:'ghost'})}${B('⚖️ Legal','legal()',{c:'ghost'})}${B('Salir de la sala','leaveNet()',{c:'ghost'})}</p>
@@ -623,8 +624,8 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function legal(){manual('legal.html?v=13','Créditos y aviso legal')}
-function manual(src='manual.html?v=13',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+function legal(){manual('legal.html?v=14','Créditos y aviso legal')}
+function manual(src='manual.html?v=14',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
  d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
@@ -665,6 +666,101 @@ function chatUi(){if(!document.body?.appendChild)return;let fab=document.getElem
  if(!NET.chat.length)list.append(el('p','dim','Todavía no hay mensajes. Coordinen aquí.'));
  NET.chat.forEach(m=>{const d=el('div','cm'+(m.from===netId?' own':''));const who=el('b','',m.name+(m.i>=0?' · '+PJ[m.i].r:''));if(m.i>=0)who.style.color=COL[m.i];d.append(who,el('span','',m.text));list.append(d)});
  list.scrollTop=list.scrollHeight}
+
+/* ===== Causa Raíz: casos, expediente, árbol de causas y Caso 3 ===== */
+const CASES=['faro','mina','hosp'];
+
+SC.hosp={t:'Paciente Cero',timer:'Brote',intro:'Caso abierto, hoy. Un hospital de la Patagonia quedó aislado en plena noche. El último mensaje decía que el personal de guardia ya no reconocía a nadie. El equipo entra y las puertas se sellan.',
+ goal:'purgar la sala de aislamiento',win:'La purga barre la sala. Las alarmas callan. El brote se detuvo.',lose:'El brote rompe el aislamiento y sale a la calle.',finalKey:'la clave de purga',
+ rooms:{S:['Guardia','Camillas volcadas. El reloj de la pared quedó detenido.'],K:['Office de enfermería','El café todavía está tibio. Nadie volvió a buscarlo.'],W:['Mantenimiento','Planillas, repuestos y filtros sin desembalar.'],B:['Archivo clínico','Historias clínicas en estantes hasta el techo. Al fondo, una puerta con lector de tarjeta.'],R:['Central de monitoreo','Pantallas apagadas: falta el fusible.'],C:['Capilla','Velas encendidas por alguien que esperaba un milagro.'],D:['Depósito de insumos','Cajas abiertas y una escalera que baja al subsuelo.'],G:['Pasillo vidriado','Del otro lado del vidrio, algo dejó huellas de manos.'],V:['Subsuelo','Las luces fallan y algo gotea.'],M:['Laboratorio','Tubos, microscopios y una campana de seguridad rajada.'],X:['Descontaminación','El agua tapa algo caído en el fondo.'],O:['Dirección','El escritorio del director y un cofre con diales.'],E:['Montacargas','El único camino al área restringida.'],Z:['Aislamiento cero','Una sala sellada con lámparas ultravioletas. Alguien las encendió todas.']},
+ sym:['✚','⚗','☣','⏱','✉'],riddle:['lo que todo enfermo espera recibir','donde el líquido cambia de color al calentarse','la advertencia que nadie debe ignorar','lo que se acaba en toda urgencia','lo que se manda y a veces nadie abre'],
+ lore:['«Dial {n}: {r}», escribió una enfermera en el margen de una planilla.','El altavoz repite en bucle: «Dial {n}: {r}».','Bajo el agua hay una etiqueta plastificada: «Dial {n}: {r}».','Detrás de una estampita: «Dial {n}: {r}».'],
+ mon:{a:'Infectado',s:'Cultivo vivo',g:'El Paciente Cero',p:'Enfermero de guardia'}};
+
+TXT.hosp={sal:'Revisar el carro de limpieza',k1:'Abrir el armario',w1:'Revisar el tablero de herramientas',cafe:'Tomar un café',diario:'Revisar las historias clínicas',radio:'Poner el fusible y encender los monitores',vela:'Buscar junto al altar',reza:'Sentarse un momento',despensa:'Forzar el armario trabado',sacos:'Revisar las cajas',gal:'Sacar la linterna del soporte',mirar:'Mirar a través del vidrio',sot:'Tantear los estantes',map:'Sacar la llave de paso sin hacer ruido',agua:'Desagotar con la llave de paso',esc:'Respirar antes de subir'};
+
+EP.hosp={hunter:'El Paciente Cero',flood:'El brote avanza',room:'quedó contaminada',against:'la contaminación',state:'contaminada',hit:'El Paciente Cero se sacude y retrocede.',saved:'Julián',
+ cine:{intro:['Paciente Cero','Las ambulancias están cruzadas en la entrada y no hay nadie al volante. Adentro, una sola ventana con luz. Las puertas se sellan detrás del equipo: protocolo de cuarentena.'],
+  hunter:['El Paciente Cero se levanta','Un golpe contra el vidrio. Camina descalzo, con la pulsera de internación todavía puesta. No se lo puede detener. Escóndanse, atúrdanlo, o corran.'],
+  flood:['El brote avanza','Las alarmas cambian de tono. Las salas contaminadas cuestan más de cruzar y de revisar. Cada ronda queda menos hospital seguro.'],
+  good:['Alta médica','Amanece y llegan los equipos de relevo. Sale el equipo, y con ellos Julián, el camillero, que aguantó tres noches escondido. Esta vez alguien va a leer el informe.'],
+  dark:['El segundo paciente','La purga funciona. Pero la muestra sellada sigue en la mochila. En la ruta de regreso, alguien empieza a toser.'],
+  lose:['Fuera de control','El aislamiento cede. A lo lejos, las luces del pueblo siguen encendidas. Nadie allí sabe todavía que debe cerrar la puerta.']},
+ ev:{survivor:['Alguien bajo una camilla','Un susurro debajo de una camilla. Es Julián, el camillero. «No estoy infectado», jura. «No me dejen acá».',['Protegerlo y llevarlo (cuesta el botiquín o 2 de salud)','Dejarlo escondido y seguir']],
+  voice:['La voz del altavoz','El altavoz chasquea y alguien dice tu nombre con la voz de una persona que perdiste.',['Responderle','Taparse los oídos']],
+  diary:['El cuaderno de guardia','Sobre el mostrador quedó el cuaderno de guardia. Las últimas líneas se salen del renglón.',['Leerlo hasta el final','Cerrarlo y seguir']],
+  idol:['La muestra sellada','En la heladera del laboratorio hay un tubo rotulado «Cero». Quien tenga esa muestra tendrá todas las respuestas. Y algo más.',['Llevársela','Dejarla en la heladera']]}};
+
+/* evidencias (una por pregunta) y árbol: de la consecuencia a la causa raíz. La opción correcta va primero */
+const TREE={
+faro:{p:'El mar avanza sobre la hostería sin tormenta que lo explique.',
+ ev:['Bitácora: «La marea no sigue a la luna. Sube cuando enciendo la lámpara».','Cuaderno de la radio: «Cambié la lente por la piedra que dejó la bajante».','Carta sin enviar: «Si la luz brilla más, ella va a encontrar el camino a casa».','Libro de relevos: la última firma de control tiene dos años. Desde entonces, nadie.'],
+ q:[['La lámpara del faro está llamando al mar','Una tormenta lejana empuja el agua','El muelle se rompió'],['El farero cambió la lente por una piedra hallada en la marea baja','Se quemó el motor que hace girar la lámpara','La hostería se quedó sin combustible'],['Quería que su esposa, perdida en el mar, viera la luz y volviera','Quería vender la piedra','Un barco le pidió una señal más fuerte'],['Trabajaba solo y sin relevo: nadie controlaba lo que hacía en el faro','El farero tenía mal carácter','La radio era muy vieja']]},
+mina:{p:'La sirena suena de noche en una mina clausurada.',
+ ev:['Parte del sereno: «La sirena suena sola desde que la veta volvió a brillar».','Planilla de bombas: las válvulas de inundación figuran cerradas y el nivel, seco.','Memorando: «Drenar el nivel inferior. El mineral vuelve a tener precio».','Informe de clausura, todavía en su sobre cerrado: «No drenar bajo ninguna circunstancia».'],
+ q:[['La veta despertó','El viento entra por la bocamina','Alguien juega con la sirena'],['Se cerró el agua que la mantenía dormida','Un temblor partió la roca','Se cortó la electricidad'],['La empresa drenó el nivel para volver a extraer','Los vecinos robaron las bombas','Las válvulas se oxidaron solas'],['Reabrieron sin estudiar por qué se había clausurado la mina','El sereno se quedó dormido','El mineral subió de precio']]},
+hosp:{p:'El hospital quedó en cuarentena y el personal ataca a los pacientes.',
+ ev:['Parte de guardia: «Enferman en alas distintas. Solo comparten el aire».','Registro del laboratorio: «Campana con filtro saturado. La muestra pasó a la ventilación».','Correo de compras: «El cambio de filtros se pasa al año próximo por presupuesto».','Sistema de mantenimiento: el aviso del filtro figura «cerrado» sin fecha, firma ni repuesto.'],
+ q:[['El agente se propaga por la ventilación','Lo transmite el agua de las canillas','Lo trajo la comida de la guardia'],['El filtro de la campana del laboratorio estaba saturado','Un paciente rompió una ventana','El grupo electrógeno falló'],['El cambio de filtros se postergó para ahorrar','El técnico se equivocó de repuesto','El proveedor mandó filtros falsos'],['Los avisos se daban por cerrados sin que nadie verificara el trabajo','El técnico trabajaba de noche','El laboratorio era muy chico']]}};
+
+const evid=()=>TREE[G.sc].ev.filter((_,i)=>i<3?G.clues[i]:has('final'));
+const _win=win;win=()=>{if(G.tree){return _win()}G.tree={i:0,bad:0,o:TREE[G.sc].q.map(()=>shuffle([0,1,2]))};log('El peligro cede, pero el caso no está cerrado: falta la causa raíz.')};
+function cause(n){const t=G.tree;if(!t||G.end)return;const right=t.o[t.i][n]===0;
+ if(!right){t.bad=1;log('Esa respuesta no explica lo que pasó.')}
+ t.i++;if(right&&t.i<4)sfx('tick');
+ if(t.bad||t.i>=4){G.solved=!t.bad;log(G.solved?'CASO RESUELTO: llegaron a la causa raíz.':'El caso sigue sin resolver: la causa raíz se escapó.');_win();saveProg()}
+ render();contar()}
+function treeHtml(){const t=G.tree,T=TREE[G.sc],o=t.o[t.i];
+ return `<div class="veil solid"><div class="sheet"><h2>Árbol de causas</h2><p class="dim">Si se equivocan en un paso, el caso se reabre. Discútanlo antes de tocar.</p><ol class="arbol"><li>${T.p}</li>${T.q.slice(0,t.i).map(q=>`<li>${q[0]}</li>`).join('')}</ol><h3>¿Por qué?</h3>${o.map((v,n)=>B(T.q[t.i][v],`cause(${n})`,{c:'ghost causa'})).join('')}<details><summary>📂 Expediente (${evid().length} de 4 evidencias)</summary>${evid().map(e=>`<p class="clue">${e}</p>`).join('')||'<p class="dim">No reunieron evidencias.</p>'}</details></div></div>`}
+
+/* progreso y selector de casos */
+const PKEY='causaraiz.prog';
+let prog={},libre=false;try{prog=JSON.parse(localStorage.getItem(PKEY))||{};libre=localStorage.getItem('causaraiz.libre')==='1'}catch(e){}
+function saveProg(){if(G?.end!=='win')return;if(prog[G.sc]!=='r')prog[G.sc]=G.solved?'r':'a';try{localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}}
+const unlocked=k=>libre||CASES.indexOf(k)===0||!!prog[CASES[CASES.indexOf(k)-1]];
+function setLibre(){libre=!libre;try{localStorage.setItem('causaraiz.libre',libre?'1':'')}catch(e){}if(!unlocked(scn))scn='faro';render()}
+function caseList(){return `<div class="cases">${CASES.map((k,i)=>{const open=unlocked(k),st=prog[k];return B(`${scene(k)}<span><small>Caso ${i+1}</small>${SC[k].t}<em>${!open?'🔒 Resuelvan el caso anterior':st==='r'?'✅ Resuelto':st==='a'?'↻ Sigue sin resolver':k==='hosp'?'Abierto hoy':'Sin resolver'}</em></span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':''),d:!open})}).join('')}</div>${B(libre?'🔓 Todos los casos abiertos':'🔒 Casos en orden','setLibre()',{c:'ghost'})}`}
+function agencyHtml(){return `<div class="hero"><div class="title agency"><small>Unidad de investigación</small><h1>Causa Raíz</h1><p>Casos que nadie pudo resolver. Un equipo formado solo para cerrarlos, reviviéndolos con <b>La Regresión</b>.</p><p><b>Apagar el problema no alcanza. Hay que llegar al origen.</b></p>${B('▶ Ver la introducción','intro()',{c:'go'})}</div></div>`}
+
+/* cada caso usa sus propios objetos */
+const ITEM0={...ITEM};
+const ITEMX={hosp:{llave:'Tarjeta de acceso',farol:'Linterna sin pilas',aceite:'Pilas',manivela:'Llave de paso',fierro:'Barreta (+1 daño)',sal:'Desinfectante'}};
+const TX={hosp:[['La luz del farol','La luz de la linterna'],['Tienen el farol. Falta aceite.','Tienen la linterna. Faltan pilas.'],['Tienen aceite. Falta un farol.','Tienen pilas. Falta una linterna.'],['Necesitan un farol y aceite.','Necesitan una linterna y pilas.'],['aceite para el farol','pilas para la linterna'],['un farol con aceite','una linterna con pilas'],['un farol','una linterna'],['Bajen con el farol','Bajen con la linterna'],['la llave oxidada','la tarjeta de acceso'],['Arrojar sal','Rociar desinfectante'],['La sal disuelve a','El desinfectante disuelve a'],['La sal lo detiene','El desinfectante lo detiene']]};
+const tx=s=>(G&&TX[G.sc]||[]).reduce((a,[x,y])=>a.split(x).join(y),s);
+const dress=()=>{for(const k in ITEM0)ITEM[k]=ITEM0[k];if(G)Object.assign(ITEM,ITEMX[G.sc]||{})};
+const _log=log;log=t=>_log(tx(t));
+const _start3=start;start=()=>{if(!NET&&!unlocked(scn))return;G=null;dress();if(scn==='hosp')Object.assign(ITEM,ITEMX.hosp);_start3();G.tree=null;G.solved=false;dress();render()};
+const _act3=act;act=(k,v)=>{if(G?.tree)return;dress();_act3(k,v)};
+const _overlay3=overlay;overlay=()=>{if(G.tree&&!G.end&&!G.cine.length)return treeHtml();let h=_overlay3();
+ if(G.end==='win'&&G.tree)h=h.replace('<p class="dim">Rondas jugadas',`<div class="box verdict"><b>${G.solved?'✅ CASO RESUELTO':'↻ SIGUE SIN RESOLVER'}</b><p>Causa raíz: ${G.solved?TREE[G.sc].q[3][0]+'.':'sigue sin identificarse.'}</p></div><p class="dim">Rondas jugadas`);
+ return h};
+const _bag=bagHtml;bagHtml=()=>_bag()+`<div class="box"><h3>📂 Expediente</h3><p class="dim">${TREE[G.sc].p}</p>${evid().map(e=>`<p class="clue">${e}</p>`).join('')||'<span class="dim">Las evidencias aparecen con las pistas.</span>'}</div>`;
+const _render3=render;render=()=>{dress();if(G)saveProg();_render3();if(!G)return;const el=document.getElementById('app');if(G.tree&&!G.end)el.querySelectorAll?.('.causa').forEach(b=>{if(NET&&!myTurn())b.disabled=true});
+ if(TX[G.sc]){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=tx(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}};
+W.cause=cause;cause=remote('cause',W.cause);
+const _setup3=setup;setup=()=>NET?_setup3():agencyHtml()+_setup3();
+
+/* ===== introducción animada: el hilo conductor ===== */
+const INTRO=[
+ ['Sin resolver',"ART.cover.muro",'Hay expedientes que nadie volvió a abrir. Un faro que dejó de responder en 1953. Una mina que en 1961 volvió a sonar. Todos cerrados sin una sola respuesta.'],
+ ['La unidad',"ART.cover.mina",'Para esos casos, y solo para esos, se formó una unidad: Causa Raíz. Cuatro personas elegidas una por una, porque lo que a una le falta, a otra le sobra.'],
+ ['El informático',"ART.pj[0]",'Ve el patrón que todos pasaron por alto.'],
+ ['La agente de campo',"ART.pj[1]",'Entra primero, y no sale sin los demás.'],
+ ['La médica forense',"ART.pj[2]",'Lee lo que los muertos todavía dicen, y mantiene al equipo en pie.'],
+ ['El periodista',"ART.pj[3]",'Se mueve sin ser visto y llega a donde nadie lo quiere.'],
+ ['La Regresión',"ART.cine.mina.voice||ART.cine.mina.intro",'No pueden viajar al pasado, pero sí recordarlo desde adentro. Una hipnosis guiada, armada con actas y testimonios, los lleva a la noche en que todo ocurrió. Lo que la mente aguante, ese es el tiempo que tienen.'],
+ ['Paciente Cero',"ART.cine.hosp&&ART.cine.hosp.intro||ART.cover.hosp",'Hasta que sonó el teléfono. Un hospital sellado, esta misma noche. Este caso todavía no se puede recordar. Está pasando.'],
+ ['Causa Raíz',"ART.cine.faro.good||ART.cover.faro",'Apagar el problema no alcanza. Hay que llegar al origen.']];
+let introI=-1,introT=0;
+const imgOf=e=>{try{return eval(e)||ART.cover.faro}catch(_){return ART.cover.faro}};
+function intro(){introClose();callar();introI=0;const d=document.createElement('div');d.id='intro';document.body.appendChild(d);introShow()}
+function introShow(){const d=document.getElementById('intro');if(!d)return;clearTimeout(introT);const[t,src,txt]=INTRO[introI],last=introI===INTRO.length-1,face=src.startsWith('ART.pj');
+ d.innerHTML=`<img class="${face?'face':'kb'+introI%2}" src="${imgOf(src)}" alt=""><div class="intro-t"><h2>${t}</h2><p>${txt}</p><div class="row"><button class="go" onclick="introNext()">${last?'Abrir los expedientes ▸':'Siguiente ▸'}</button>${last?'':'<button class="ghost" onclick="introClose()">Saltar</button>'}</div><div class="intro-d">${INTRO.map((_,i)=>`<i class="${i<=introI?'on':''}"></i>`).join('')}</div></div>`;
+ if(voz)decir([txt]);
+ if(!last)introT=setTimeout(introNext,Math.max(5000,txt.length*85))}
+function introNext(){if(introI>=INTRO.length-1)return introClose();introI++;introShow()}
+function introClose(){clearTimeout(introT);const d=document.getElementById('intro');if(d){d.remove();callar()}introI=-1;try{localStorage.setItem('causaraiz.intro','1')}catch(e){}}
+setTimeout(()=>{let seen;try{seen=localStorage.getItem('causaraiz.intro')}catch(e){seen=1}if(!seen&&!G&&!NET&&!navigator.webdriver&&!/sala=/.test(location.search))intro()},400);
 
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
