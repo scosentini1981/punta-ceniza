@@ -624,8 +624,8 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function legal(){manual('legal.html?v=14','Créditos y aviso legal')}
-function manual(src='manual.html?v=14',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+function legal(){manual('legal.html?v=15','Créditos y aviso legal')}
+function manual(src='manual.html?v=15',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
  d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
@@ -670,7 +670,7 @@ function chatUi(){if(!document.body?.appendChild)return;let fab=document.getElem
 /* ===== Causa Raíz: casos, expediente, árbol de causas y Caso 3 ===== */
 const CASES=['faro','mina','hosp'];
 
-SC.hosp={t:'Paciente Cero',timer:'Brote',intro:'Caso abierto, hoy. Un hospital de la Patagonia quedó aislado en plena noche. El último mensaje decía que el personal de guardia ya no reconocía a nadie. El equipo entra y las puertas se sellan.',
+SC.hosp={t:'Paciente Cero',timer:'Brote',intro:'Expediente sin resolver. Patagonia, 2024. Un hospital de la Patagonia quedó aislado en plena noche. El último mensaje decía que el personal de guardia ya no reconocía a nadie. El equipo entra y las puertas se sellan.',
  goal:'purgar la sala de aislamiento',win:'La purga barre la sala. Las alarmas callan. El brote se detuvo.',lose:'El brote rompe el aislamiento y sale a la calle.',finalKey:'la clave de purga',
  rooms:{S:['Guardia','Camillas volcadas. El reloj de la pared quedó detenido.'],K:['Office de enfermería','El café todavía está tibio. Nadie volvió a buscarlo.'],W:['Mantenimiento','Planillas, repuestos y filtros sin desembalar.'],B:['Archivo clínico','Historias clínicas en estantes hasta el techo. Al fondo, una puerta con lector de tarjeta.'],R:['Central de monitoreo','Pantallas apagadas: falta el fusible.'],C:['Capilla','Velas encendidas por alguien que esperaba un milagro.'],D:['Depósito de insumos','Cajas abiertas y una escalera que baja al subsuelo.'],G:['Pasillo vidriado','Del otro lado del vidrio, algo dejó huellas de manos.'],V:['Subsuelo','Las luces fallan y algo gotea.'],M:['Laboratorio','Tubos, microscopios y una campana de seguridad rajada.'],X:['Descontaminación','El agua tapa algo caído en el fondo.'],O:['Dirección','El escritorio del director y un cofre con diales.'],E:['Montacargas','El único camino al área restringida.'],Z:['Aislamiento cero','Una sala sellada con lámparas ultravioletas. Alguien las encendió todas.']},
  sym:['✚','⚗','☣','⏱','✉'],riddle:['lo que todo enfermo espera recibir','donde el líquido cambia de color al calentarse','la advertencia que nadie debe ignorar','lo que se acaba en toda urgencia','lo que se manda y a veces nadie abre'],
@@ -719,7 +719,7 @@ let prog={},libre=false;try{prog=JSON.parse(localStorage.getItem(PKEY))||{};libr
 function saveProg(){if(G?.end!=='win')return;if(prog[G.sc]!=='r')prog[G.sc]=G.solved?'r':'a';try{localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}}
 const unlocked=k=>libre||CASES.indexOf(k)===0||!!prog[CASES[CASES.indexOf(k)-1]];
 function setLibre(){libre=!libre;try{localStorage.setItem('causaraiz.libre',libre?'1':'')}catch(e){}if(!unlocked(scn))scn='faro';render()}
-function caseList(){return `<div class="cases">${CASES.map((k,i)=>{const open=unlocked(k),st=prog[k];return B(`${scene(k)}<span><small>Caso ${i+1}</small>${SC[k].t}<em>${!open?'🔒 Resuelvan el caso anterior':st==='r'?'✅ Resuelto':st==='a'?'↻ Sigue sin resolver':k==='hosp'?'Abierto hoy':'Sin resolver'}</em></span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':''),d:!open})}).join('')}</div>${B(libre?'🔓 Todos los casos abiertos':'🔒 Casos en orden','setLibre()',{c:'ghost'})}`}
+function caseList(){return `<div class="cases">${CASES.map((k,i)=>{const open=unlocked(k),st=prog[k];return B(`${scene(k)}<span><small>Caso ${i+1}</small>${SC[k].t}<em>${!open?'🔒 Resuelvan el caso anterior':st==='r'?'✅ Resuelto':st==='a'?'↻ Sigue sin resolver':'Sin resolver'}</em></span>`,`scn='${k}';render()`,{c:'story '+(scn===k?'on':''),d:!open})}).join('')}</div>${B(libre?'🔓 Todos los casos abiertos':'🔒 Casos en orden','setLibre()',{c:'ghost'})}`}
 function agencyHtml(){return `<div class="hero"><div class="title agency"><small>Unidad de investigación</small><h1>Causa Raíz</h1><p>Casos que nadie pudo resolver. Un equipo formado solo para cerrarlos, reviviéndolos con <b>La Regresión</b>.</p><p><b>Apagar el problema no alcanza. Hay que llegar al origen.</b></p>${B('▶ Ver la introducción','intro()',{c:'go'})}</div></div>`}
 
 /* cada caso usa sus propios objetos */
@@ -742,25 +742,36 @@ const _setup3=setup;setup=()=>NET?_setup3():agencyHtml()+_setup3();
 
 /* ===== introducción animada: el hilo conductor ===== */
 const INTRO=[
- ['Sin resolver',"ART.cover.muro",'Hay expedientes que nadie volvió a abrir. Un faro que dejó de responder en 1953. Una mina que en 1961 volvió a sonar. Todos cerrados sin una sola respuesta.'],
- ['La unidad',"ART.cover.mina",'Para esos casos, y solo para esos, se formó una unidad: Causa Raíz. Cuatro personas elegidas una por una, porque lo que a una le falta, a otra le sobra.'],
+ ['Sin resolver',"ART.cover.muro",'Hay expedientes que nadie volvió a abrir. Hechos que se archivaron con más preguntas que respuestas.'],
+ ['La unidad',"ART.cover.mina",'Para esos casos, y solo para esos, se formó una unidad. Cuatro personas elegidas una por una, porque lo que a una le falta, a otra le sobra.'],
  ['El informático',"ART.pj[0]",'Ve el patrón que todos pasaron por alto.'],
  ['La agente de campo',"ART.pj[1]",'Entra primero, y no sale sin los demás.'],
- ['La médica forense',"ART.pj[2]",'Lee lo que los muertos todavía dicen, y mantiene al equipo en pie.'],
- ['El periodista',"ART.pj[3]",'Se mueve sin ser visto y llega a donde nadie lo quiere.'],
- ['La Regresión',"ART.cine.mina.voice||ART.cine.mina.intro",'No pueden viajar al pasado, pero sí recordarlo desde adentro. Una hipnosis guiada, armada con actas y testimonios, los lleva a la noche en que todo ocurrió. Lo que la mente aguante, ese es el tiempo que tienen.'],
- ['Paciente Cero',"ART.cine.hosp&&ART.cine.hosp.intro||ART.cover.hosp",'Hasta que sonó el teléfono. Un hospital sellado, esta misma noche. Este caso todavía no se puede recordar. Está pasando.'],
+ ['La médica forense',"ART.pj[2]",'Escucha lo que los cuerpos todavía dicen, y mantiene al equipo en pie.'],
+ ['El periodista',"ART.pj[3]",'Se mueve sin ser visto y llega adonde nadie lo quiere.'],
+ ['La Regresión',"ART.cine.mina.voice||ART.cine.mina.intro",'No pueden viajar al pasado, pero sí recordarlo desde adentro. Lo llaman La Regresión. Lo que la mente aguante, ese es el tiempo que tienen.'],
  ['Causa Raíz',"ART.cine.faro.good||ART.cover.faro",'Apagar el problema no alcanza. Hay que llegar al origen.']];
 let introI=-1,introT=0;
 const imgOf=e=>{try{return eval(e)||ART.cover.faro}catch(_){return ART.cover.faro}};
-function intro(){introClose();callar();introI=0;const d=document.createElement('div');d.id='intro';document.body.appendChild(d);introShow()}
+/* voz grabada y música original; un solo elemento de cada uno para que el celular los deje sonar tras el primer toque */
+const AU={voz:new Audio(),mus:new Audio()};
+const play=(el,src,vol,loop)=>{try{el.pause();el.src=src;el.volume=vol;el.loop=!!loop;const r=el.play();r&&r.catch(()=>{})}catch(e){}};
+function fade(el,to,ms){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(el._f);if(!to)el.pause()}},60)}
+function intro(){introClose();callar();stopAmb();introI=0;const d=document.createElement('div');d.id='intro';document.body.appendChild(d);
+ if(!mute){clearInterval(AU.mus._f);play(AU.mus,'intro-musica.mp3',.4,true)}introShow()}
+/* primera visita: hace falta un toque para que el navegador permita el sonido */
+function introGate(){if(document.getElementById('intro'))return;const d=document.createElement('div');d.id='intro';d.className='gate';document.body.appendChild(d);
+ d.innerHTML=`<img class="kb0" src="${imgOf('ART.cover.muro')}" alt=""><div class="intro-t"><h1 class="marca">Causa Raíz</h1><p>Suban el volumen.</p><div class="row"><button class="go" onclick="intro()">▶ Comenzar</button><button class="ghost" onclick="introClose()">Saltar</button></div></div>`}
 function introShow(){const d=document.getElementById('intro');if(!d)return;clearTimeout(introT);const[t,src,txt]=INTRO[introI],last=introI===INTRO.length-1,face=src.startsWith('ART.pj');
- d.innerHTML=`<img class="${face?'face':'kb'+introI%2}" src="${imgOf(src)}" alt=""><div class="intro-t"><h2>${t}</h2><p>${txt}</p><div class="row"><button class="go" onclick="introNext()">${last?'Abrir los expedientes ▸':'Siguiente ▸'}</button>${last?'':'<button class="ghost" onclick="introClose()">Saltar</button>'}</div><div class="intro-d">${INTRO.map((_,i)=>`<i class="${i<=introI?'on':''}"></i>`).join('')}</div></div>`;
- if(voz)decir([txt]);
- if(!last)introT=setTimeout(introNext,Math.max(5000,txt.length*85))}
-function introNext(){if(introI>=INTRO.length-1)return introClose();introI++;introShow()}
-function introClose(){clearTimeout(introT);const d=document.getElementById('intro');if(d){d.remove();callar()}introI=-1;try{localStorage.setItem('causaraiz.intro','1')}catch(e){}}
-setTimeout(()=>{let seen;try{seen=localStorage.getItem('causaraiz.intro')}catch(e){seen=1}if(!seen&&!G&&!NET&&!navigator.webdriver&&!/sala=/.test(location.search))intro()},400);
+ d.className=last?'fin':'';
+ const dots=`<div class="intro-d">${INTRO.map((_,i)=>`<i class="${i<=introI?'on':''}"></i>`).join('')}</div>`;
+ d.innerHTML=last?`<img class="kb0" src="${imgOf(src)}" alt=""><div class="intro-fin"><small>Unidad de investigación</small><h1 class="marca">Causa<br>Raíz</h1><hr><p>Apagar el problema no alcanza.<br><b>Hay que llegar al origen.</b></p><button class="go" onclick="introClose()">Abrir los expedientes ▸</button></div>`
+ :`<img class="${face?'face':'kb'+introI%2}" src="${imgOf(src)}" alt=""><div class="intro-t"><h2>${t}</h2><p>${txt}</p><div class="row"><button class="go" onclick="introNext()">Siguiente ▸</button><button class="ghost" onclick="introClose()">Saltar</button></div>${dots}</div>`;
+ AU.voz.onended=null;const espera=Math.max(5000,txt.length*85),seguir=ms=>{if(!last){clearTimeout(introT);introT=setTimeout(introNext,ms)}};
+ if(last&&!mute){fade(AU.mus,.12,800);play(AU.voz,'intro-cierre.mp3',.9);setTimeout(()=>{if(introI===INTRO.length-1&&voz){play(AU.mus,'intro-'+INTRO.length+'.mp3',1)}},3200);return}
+ if(voz&&!mute){AU.voz.onended=()=>seguir(900);play(AU.voz,`intro-${introI+1}.mp3`,1);seguir(espera+6000)}else seguir(espera)}
+function introNext(){if(introI<0||introI>=INTRO.length-1)return;introI++;introShow()}
+function introClose(){clearTimeout(introT);AU.voz.onended=null;const d=document.getElementById('intro');if(d){d.remove();AU.voz.pause();AU.mus.paused||fade(AU.mus,0,1200)}introI=-1;try{localStorage.setItem('causaraiz.intro2','1')}catch(e){}}
+setTimeout(()=>{let seen;try{seen=localStorage.getItem('causaraiz.intro2')||''}catch(e){seen=1}if(!seen&&!G&&!NET&&!navigator.webdriver&&!/sala=/.test(location.search)){introGate()}},400);
 
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

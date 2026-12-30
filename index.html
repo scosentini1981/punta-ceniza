@@ -127,12 +127,21 @@ body{transition:box-shadow 1s}body::after{content:'';position:fixed;inset:0;poin
 @keyframes kb0{from{transform:scale(1.02)}to{transform:scale(1.18) translate(-3%,-2%)}}
 @keyframes kb1{from{transform:scale(1.18) translate(3%,0)}to{transform:scale(1.04)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+#intro .marca{font-size:2.6rem;margin:0 0 6px}
+#intro.fin{justify-content:center}#intro.fin img{opacity:.28}
+.intro-fin{position:relative;text-align:center;padding:20px;color:#f4ead2}
+.intro-fin small{letter-spacing:.4em;text-transform:uppercase;color:#efb44e;animation:fadein 1s 1.2s both;display:block;font-size:.7rem}
+#intro .intro-fin .marca{font-size:clamp(3.6rem,19vw,7rem);line-height:.95;text-transform:uppercase;letter-spacing:.06em;margin:18px 0;color:#efb44e;text-shadow:0 0 40px rgba(239,180,78,.45);animation:sello 1.4s 1.5s cubic-bezier(.2,.8,.2,1) both}
+.intro-fin hr{width:90px;border:0;border-top:2px solid #a5302a;margin:14px auto;animation:fadein 1s 2.6s both}
+.intro-fin p{font-size:1.25rem;line-height:1.6;animation:fadein 1.4s 3.2s both}
+.intro-fin button{margin-top:22px;animation:fadein 1s 4.5s both}
+@keyframes sello{from{opacity:0;transform:scale(1.6);filter:blur(10px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 </style>
 </head>
 <body><main id="app"></main>
-<script src="peerjs.js?v=14"></script>
-<script src="arte.js?v=14"></script>
-<script src="escenas.js?v=14"></script>
-<script src="escenas2.js?v=14"></script>
-<script src="juego.js?v=14"></script>
+<script src="peerjs.js?v=15"></script>
+<script src="arte.js?v=15"></script>
+<script src="escenas.js?v=15"></script>
+<script src="escenas2.js?v=15"></script>
+<script src="juego.js?v=15"></script>
 </body></html>
