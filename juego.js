@@ -1,20 +1,20 @@
-/* narrador: usa la voz en español del propio dispositivo */
+/* narrador: voz grabada */
 let voz=true,cola=[];
 try{voz=localStorage.getItem('puntaceniza.voz')!=='0'}catch(e){}
-const TTS=window.speechSynthesis;
-const vozEs=()=>{const v=TTS.getVoices().filter(x=>/^es([-_]|$)/i.test(x.lang)),score=x=>(/AR|US|419|MX/i.test(x.lang)?2:0)+(/natural|neural|online|google/i.test(x.name)?3:0);return v.sort((a,b)=>score(b)-score(a))[0]};
 /* voz grabada (Piper «daniela») para la historia; lo que lleva nombres de jugadores usa la voz del equipo */
 let vIdx=null,vTurno=0;const vBin={},vAud=new Audio();
-fetch('voz-idx.json?v=16').then(r=>r.json()).then(j=>vIdx=j).catch(()=>{});
+fetch('voz-idx.json?v=17').then(r=>r.json()).then(j=>vIdx=j).catch(()=>{});
 const norma=t=>String(t).replace(/[✦♥✺★—«»]/g,' ').replace(/\s+/g,' ').trim();
-const vParte=n=>vBin[n]||(vBin[n]=fetch(n+'?v=16').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete vBin[n];throw e}));
-function callar(){cola=[];vTurno++;vAud.pause();TTS?.cancel()}
-const sintetizar=(f,fin)=>{if(!TTS)return fin();const v=vozEs(),u=new SpeechSynthesisUtterance(f);u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=.95;u.pitch=.85;u.onend=u.onerror=fin;TTS.speak(u)};
+const vParte=n=>vBin[n]||(vBin[n]=fetch(n+'?v=17').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete vBin[n];throw e}));
+function callar(){cola=[];vTurno++;vAud.pause();}
+/* en voz alta cada jugador es su rol: así todo sale con la voz grabada */
+const comoRol=t=>{const l=(G?.pj||[]).filter(p=>p.n!==PJ[p.i].r).sort((a,b)=>b.n.length-a.n.length);if(!l.length)return t;
+ const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp('(?<![\\p{L}\\p{N}])('+l.map(p=>esc(p.n)).join('|')+')(?![\\p{L}\\p{N}])','gu'),n=>PJ[l.find(p=>p.n===n).i].r)};
 /* lee frase por frase */
-function decir(textos){vTurno++;vAud.pause();TTS?.cancel();const yo=vTurno,q=[];
- for(const t of [].concat(textos))for(const f of norma(t).split(/(?<=[.!?])\s+/))if(f)q.push(f);
- const sig=()=>{if(yo!==vTurno)return;const f=q.shift();if(f===undefined)return;const r=vIdx&&vIdx[f];if(!r)return sintetizar(f,sig);
-  vParte(r[0]).then(b=>{if(yo!==vTurno)return;URL.revokeObjectURL(vAud.src);vAud.src=URL.createObjectURL(new Blob([b.slice(r[1],r[1]+r[2])],{type:'audio/mpeg'}));vAud.onended=sig;return vAud.play()}).catch(()=>{if(yo===vTurno)sintetizar(f,sig)})};
+function decir(textos){vTurno++;vAud.pause();const yo=vTurno,q=[];
+ for(const t of [].concat(textos))for(const f of norma(comoRol(String(t))).split(/(?<=[.!?])\s+/))if(f)q.push(f);
+ const sig=()=>{if(yo!==vTurno)return;const f=q.shift();if(f===undefined)return;const r=vIdx&&vIdx[f];if(!r){window.__miss?.push(f);return sig()}
+  vParte(r[0]).then(b=>{if(yo!==vTurno)return;URL.revokeObjectURL(vAud.src);vAud.src=URL.createObjectURL(new Blob([b.slice(r[1],r[1]+r[2])],{type:'audio/mpeg'}));vAud.onended=sig;return vAud.play()}).catch(()=>{if(yo===vTurno)sig()})};
  sig()}
 const limpiar=t=>t.replace(/: [^:]*\[[\d ]+\] (no )?lo logra\./,(m,no)=>no?' no lo logra.':' lo logra.').replace(/^— .* —$/,'').replace(/^PISTA: /,'Nueva pista. ').replace(/^Descubren: ([^.]+)\./,'Entran en: $1.');
 function contar(){const c=cola;cola=[];if(voz&&c.length)decir(c.map(limpiar))}
@@ -633,8 +633,8 @@ function netBoot(){if(typeof Peer==='undefined')return;
  else if(s?.role==='host'){hostRoom(s.code,s.seats);NET.chat=s.chat||[];for(const i in s.seats)jug[i]=s.seats[i].name;pick=G?G.pj.map(p=>p.i):Object.keys(s.seats).map(Number);if(G)NET.repSeen=NET.rep}
  else if(s?.role==='guest')joinRoom(s.code,s.name)}
 
-function legal(){manual('legal.html?v=16','Créditos y aviso legal')}
-function manual(src='manual.html?v=16',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
+function legal(){manual('legal.html?v=17','Créditos y aviso legal')}
+function manual(src='manual.html?v=17',title='Manual del jugador'){if(document.getElementById('man'))return;const d=document.createElement('div');d.id='man';
  d.innerHTML='<button onclick="this.parentNode.remove()">✕ Volver al juego</button><iframe src="'+src+'" title="'+title+'"></iframe>';document.body.appendChild(d)}
 
 /* ===== chat de la sala: vive fuera de la pantalla de juego para no perder lo que se está escribiendo ===== */
